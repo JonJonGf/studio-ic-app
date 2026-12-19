@@ -1,0 +1,3335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Studio IC Mobile</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --bg-canvas: #0b0b0d;
+      --bg-rail: #101014;
+      --bg-panel: #15151a;
+      --bg-elevated: #1c1c23;
+      --bg-code: #0d0d11;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #ececf4;
+      --text-secondary: #a1a1b0;
+      --text-muted: #717182;
+      --accent: #d9733a;
+      --accent-soft: rgba(217, 115, 58, 0.14);
+      --accent-border: rgba(217, 115, 58, 0.44);
+      --ok: #3fb97c;
+      --danger: #e05a4e;
+      --warn: #e0a63b;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      --radius: 12px;
+      --header-h: 54px;
+      --bottom-nav-h: 58px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.62;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+
+    .app-shell {
+      display: grid;
+      grid-template-rows: var(--header-h) 1fr;
+      height: 100dvh;
+      width: 100vw;
+      background: var(--bg-canvas);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      padding-top: env(safe-area-inset-top);
+      background: rgba(16, 16, 20, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-mark svg { width: 18px; height: 18px; }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.04); }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: #ffd3b8;
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 550;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .status-dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(63, 185, 124, 0.6); }
+    .status-dot.sync { background: var(--accent); animation: pulse 1s infinite; }
+    .status-dot.err { background: var(--danger); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 550;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--border-strong); background: var(--bg-elevated); }
+    .btn.primary {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: #ffd5bc;
+    }
+    .btn.primary:hover { background: rgba(217, 115, 58, 0.24); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .main-stage {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .view {
+      display: none;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+    .view.active { display: flex; flex-direction: column; }
+
+    /* ESTUDO VIEW */
+    .study-layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sidebar {
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .sidebar-head {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent-border); }
+
+    .doc-tree {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px 24px;
+    }
+
+    .tree-group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 10px 10px 6px;
+      font-weight: 650;
+    }
+
+    .tree-item {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font: inherit;
+      font-size: 13px;
+      margin-bottom: 2px;
+      transition: 0.14s ease;
+    }
+
+    .tree-item:hover { background: rgba(255, 255, 255, 0.035); color: var(--text-primary); }
+    .tree-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--text-primary);
+    }
+
+    .doc-num-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 650;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .tree-item.active .doc-num-badge {
+      background: var(--accent);
+      color: #0b0b0d;
+      border-color: var(--accent);
+    }
+
+    .tree-item-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .reader-pane {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .reader-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(16, 16, 20, 0.65);
+    }
+
+    .reader-path {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .reader-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px 90px;
+    }
+
+    .doc-article {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .doc-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .meta-chip, .tag-chip, .tl-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .tag-chip {
+      background: rgba(217, 115, 58, 0.14);
+      border-color: rgba(217, 115, 58, 0.42);
+      color: #ffcaa8;
+    }
+
+    .tl-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      background: rgba(217, 115, 58, 0.13);
+      border-color: rgba(217, 115, 58, 0.36);
+      color: #ffcaa8;
+    }
+    .tl-tag.HARDWARE { background: rgba(63, 185, 124, 0.14); border-color: rgba(63, 185, 124, 0.42); color: #9ae6be; }
+    .tl-tag.FIRMWARE { background: rgba(88, 166, 255, 0.14); border-color: rgba(88, 166, 255, 0.42); color: #a7d1ff; }
+    .tl-tag.BANCADA { background: rgba(224, 166, 59, 0.15); border-color: rgba(224, 166, 59, 0.45); color: #ffe09a; }
+    .tl-tag.GIT { background: rgba(182, 130, 255, 0.15); border-color: rgba(182, 130, 255, 0.45); color: #dec4ff; }
+
+    /* Markdown Styles */
+    .md-body h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 14px; letter-spacing: -0.02em; }
+    .md-body h2 { font-size: 1.28rem; margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); color: #f6f6fc; }
+    .md-body h3 { font-size: 1.06rem; margin: 20px 0 8px; color: #ffcca9; }
+    .md-body p { margin: 0 0 13px; color: #d8d8e4; }
+    .md-body ul, .md-body ol { margin: 0 0 14px; padding-left: 22px; color: #d8d8e4; }
+    .md-body li { margin-bottom: 5px; }
+    .md-body strong { color: #ffffff; }
+    .md-body code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #ffd3b6;
+    }
+    .md-body pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+    .md-body pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: #e4e4ef;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .md-body blockquote {
+      margin: 14px 0;
+      padding: 10px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--bg-panel);
+      border-radius: 0 10px 10px 0;
+      color: var(--text-secondary);
+    }
+    .md-body blockquote.callout-tip { border-left-color: var(--ok); }
+    .md-body blockquote.callout-warning, .md-body blockquote.callout-caution { border-left-color: var(--warn); }
+    .md-body blockquote.callout-important { border-left-color: var(--accent); }
+    .callout-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-panel);
+    }
+    .md-body table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .md-body th, .md-body td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .md-body th {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .md-body tr:last-child td { border-bottom: 0; }
+
+    .wikilink, .md-link {
+      color: #ffad7d;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(217, 115, 58, 0.5);
+      cursor: pointer;
+    }
+    .wikilink:hover, .md-link:hover { color: #ffd1b5; border-bottom-style: solid; }
+
+    .md-figure {
+      margin: 16px 0;
+      padding: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+    }
+    .md-figure img {
+      max-width: 100%;
+      max-height: 460px;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+      background: #101014;
+    }
+    .md-figure figcaption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .img-placeholder {
+      padding: 20px 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .pdf-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      margin: 12px 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+    }
+    .pdf-card-info { min-width: 0; }
+    .pdf-card-name { font-size: 13px; font-weight: 600; color: var(--text-primary); word-break: break-all; }
+    .pdf-card-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    .backlinks-box {
+      margin-top: 32px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+    .backlinks-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 650;
+    }
+    .backlink-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    /* MAPA VIEW */
+    .map-shell {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+    .subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-rail);
+      flex-wrap: wrap;
+    }
+    .graph-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, rgba(217, 115, 58, 0.06), transparent 65%);
+      overflow: hidden;
+      touch-action: none;
+    }
+    #graph-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .node-info-card {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .node-info-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .node-conns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+    .arch-grid {
+      padding: 18px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      height: 100%;
+    }
+    .arch-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .arch-card h3 { margin: 0; font-size: 13.5px; color: #ffd1b5; }
+    .arch-item-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .arch-item-btn:hover { border-color: var(--accent-border); }
+
+    /* SIM 3D VIEW */
+    .sim3d-shell {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+    .sim3d-controls {
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ctrl-group {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ctrl-group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      font-weight: 650;
+    }
+    .ctrl-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .ctrl-label strong { color: var(--text-primary); font-family: var(--font-mono); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    select, input[type="text"], input[type="password"], input[type="number"] {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 7px 9px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    select:focus, input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:focus { border-color: var(--accent-border); }
+    .sim-presets {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .sim-presets .btn { justify-content: center; font-size: 11.5px; padding: 6px 8px; }
+    details.sim-group {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    details.sim-group summary {
+      cursor: pointer;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-primary);
+      font-weight: 650;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    details.sim-group summary::after { content: "+"; color: var(--text-muted); font-family: var(--font-mono); font-size: 14px; }
+    details.sim-group[open] summary::after { content: "-"; color: var(--accent); }
+    details.sim-group[open] summary { border-bottom: 1px solid var(--border); }
+    .sim-fields {
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .sim-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .sim-hud-sensors {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-width: 58%;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .sim-sen-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 650;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(16, 16, 20, 0.84);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .sim-sen-pill.hit {
+      background: rgba(217, 115, 58, 0.24);
+      border-color: var(--accent-border);
+      color: #ffcaa8;
+      box-shadow: 0 0 8px rgba(217, 115, 58, 0.35);
+    }
+
+    .sim3d-stage {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      height: 100%;
+      overflow: hidden;
+    }
+    .sim3d-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 45%, rgba(217, 115, 58, 0.07), #09090b 75%);
+      touch-action: none;
+      overflow: hidden;
+    }
+    #sim3d-canvas { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .sim3d-hud {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(16, 16, 20, 0.78);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+    .sim3d-overlay-btns {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 5;
+    }
+    .sim3d-overlay-btns .btn {
+      padding: 5px 9px;
+      font-size: 12px;
+      background: rgba(16, 16, 20, 0.84);
+      backdrop-filter: blur(6px);
+    }
+    .sim3d-canvas-wrap.expanded {
+      height: 72dvh !important;
+      min-height: 440px !important;
+    }
+    .sim3d-legend {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      background: rgba(12, 12, 16, 0.78);
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+    .sim3d-legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .sim3d-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .sim3d-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg-rail);
+      border-top: 1px solid var(--border);
+    }
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .kpi-title { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--text-primary); margin-top: 2px; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+    .kpi-val.warn { color: var(--warn); }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.bad { color: var(--danger); }
+
+    /* FIRMWARE & TIMELINE */
+    .scroll-page {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px 90px;
+    }
+    .container-narrow { max-width: 960px; margin: 0 auto; }
+
+    .fw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .panel-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .panel-card h3 { margin: 0 0 8px; font-size: 14.5px; }
+    .param-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .param-row:last-child { border-bottom: 0; }
+    .param-row code { font-family: var(--font-mono); color: #ffd1b5; }
+
+    .ver-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .ver-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .ver-card.active { border-color: var(--accent-border); background: var(--accent-soft); }
+
+    .diff-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.48;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .diff-line { white-space: pre; padding: 1px 6px; border-radius: 4px; }
+    .diff-add { background: rgba(63, 185, 124, 0.14); color: #9de8c1; }
+    .diff-del { background: rgba(224, 90, 78, 0.15); color: #ffb3ac; }
+
+    .tl-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+    .tl-day { margin-bottom: 22px; }
+    .tl-day-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tl-entry {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tl-entry-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .tl-time { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+    .modal-card.wide { max-width: 960px; height: 86dvh; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-head h2 { margin: 0; font-size: 16px; }
+    .modal-note { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+    .field-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block; }
+    .pdf-frame { flex: 1; width: 100%; border: 1px solid var(--border); border-radius: 9px; background: #fff; min-height: 360px; }
+
+    /* MOBILE BOTTOM NAV & DRAWER */
+    .mobile-only { display: none; }
+    .bottom-nav { display: none; }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 15;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .empty-banner {
+      margin: 24px auto;
+      max-width: 560px;
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: left;
+    }
+    .empty-banner h2 { margin: 0 0 8px; font-size: 17px; }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        grid-template-rows: var(--header-h) 1fr var(--bottom-nav-h);
+      }
+      .desktop-nav { display: none; }
+      .mobile-only { display: inline-flex; }
+      .bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        background: rgba(16, 16, 20, 0.96);
+        border-top: 1px solid var(--border);
+        padding-bottom: env(safe-area-inset-bottom);
+        z-index: 30;
+      }
+      .bottom-nav .nav-btn {
+        border-radius: 0;
+        padding: 8px 4px;
+        font-size: 11.5px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+      }
+      .bottom-nav .nav-btn.active { box-shadow: inset 0 2px 0 var(--accent); background: rgba(217, 115, 58, 0.1); }
+
+      .study-layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        top: var(--header-h);
+        bottom: var(--bottom-nav-h);
+        left: 0;
+        width: min(84vw, 310px);
+        transform: translateX(-105%);
+        transition: transform 0.2s ease;
+        box-shadow: 12px 0 30px rgba(0, 0, 0, 0.5);
+      }
+      .sidebar.open { transform: translateX(0); }
+
+      .reader-scroll { padding: 16px 14px 36px; }
+      .sim3d-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .sim3d-stage {
+        order: -1;
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+        flex-shrink: 0;
+      }
+      .sim3d-canvas-wrap {
+        height: 48dvh;
+        min-height: 320px;
+        flex-shrink: 0;
+      }
+      .sim3d-controls {
+        border-right: 0;
+        border-top: 1px solid var(--border);
+        overflow: visible;
+        height: auto;
+        padding-bottom: 24px;
+      }
+      .sim3d-kpis {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 7px;
+        padding: 9px 10px;
+      }
+      .kpi-card { padding: 7px 9px; }
+      .kpi-val { font-size: 13.5px; }
+      .kpi-sub { font-size: 10.5px; }
+      .hide-xs { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#d9733a" stroke-width="2">
+          <circle cx="12" cy="12" r="3.2" fill="#d9733a"></circle>
+          <path d="M12 12L5.5 5.5M12 12L18.5 6M12 12L6 18.5M12 12L18.5 18"></path>
+        </svg>
+      </div>
+      <div class="brand-title">Studio IC Mobile</div>
+    </div>
+
+    <nav class="desktop-nav" aria-label="Secoes">
+      <button class="nav-btn active" data-tab="study">Estudo</button>
+      <button class="nav-btn" data-tab="map">Mapa</button>
+      <button class="nav-btn" data-tab="sim3d">Sim 3D</button>
+      <button class="nav-btn" data-tab="firmware">Firmware</button>
+      <button class="nav-btn" data-tab="timeline">Historico</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="status-pill" id="sync-pill" title="Estado do cache e rede">
+        <span class="status-dot" id="sync-dot"></span>
+        <span id="sync-text">Sem cache</span>
+      </div>
+      <button class="btn primary" id="btn-reload-update" style="display:none;" title="Aplicar nova versao do app">Nova versao</button>
+      <button class="btn primary" id="btn-install-top" style="display:none;" title="Instalar Studio IC no aparelho">Instalar App</button>
+      <button class="btn primary" id="btn-sync" title="Atualizar do GitHub">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        <span class="hide-xs">Sincronizar</span>
+      </button>
+      <button class="btn" id="btn-config" title="Configurar GitHub e Token">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-stage">
+    <!-- TAB 1: ESTUDO -->
+    <section class="view active" id="view-study">
+      <div class="study-layout">
+        <div class="drawer-backdrop" id="drawer-backdrop"></div>
+        <aside class="sidebar" id="doc-sidebar">
+          <div class="sidebar-head">
+            <input type="search" class="search-input" id="doc-search" placeholder="Filtrar notas (ex: 12, Vishay, PCB)..." />
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--text-muted);">
+              <span id="doc-count-label">0 notas</span>
+              <span id="last-sync-label">Offline-first</span>
+            </div>
+          </div>
+          <div class="doc-tree" id="doc-tree"></div>
+        </aside>
+
+        <div class="reader-pane">
+          <div class="reader-toolbar">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <button class="btn mobile-only" id="btn-toggle-drawer">Arquivos</button>
+              <span class="reader-path" id="reader-path">Conecte seu repositorio GitHub para carregar o cofre</span>
+            </div>
+            <button class="btn" id="btn-open-map-note" style="display:none;">Ver no Mapa</button>
+          </div>
+          <div class="reader-scroll" id="reader-scroll">
+            <article class="doc-article" id="doc-article">
+              <div class="empty-banner">
+                <h2>Bem-vindo ao Studio IC Mobile</h2>
+                <p class="modal-note">
+                  Este leitor roda localmente no navegador do seu tablet ou celular, guarda todas as notas e imagens no cache offline (IndexedDB) e atualiza sozinho direto do seu repositorio GitHub sem precisar ligar o computador.
+                </p>
+                <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn primary" id="btn-install-banner" style="display:none;">Instalar App no Tablet</button>
+                  <button class="btn primary" id="btn-empty-connect">Conectar GitHub / Token</button>
+                  <button class="btn" id="btn-empty-sim">Testar Simulador 3D Offline</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MAPA -->
+    <section class="view" id="view-map">
+      <div class="map-shell">
+        <div class="subbar">
+          <div style="display:flex;gap:6px;">
+            <button class="nav-btn active" id="map-mode-graph">Grafo</button>
+            <button class="nav-btn" id="map-mode-arch">Arquitetura</button>
+          </div>
+          <div style="display:flex;gap:6px;" id="graph-controls">
+            <button class="btn" id="graph-zoom-out">-</button>
+            <button class="btn" id="graph-zoom-in">+</button>
+            <button class="btn" id="graph-center">Centralizar</button>
+          </div>
+        </div>
+        <div class="graph-stage" id="graph-stage">
+          <canvas id="graph-canvas"></canvas>
+          <div class="arch-grid" id="arch-grid" style="display:none;"></div>
+        </div>
+        <div class="node-info-card" id="node-info-card">
+          <div class="node-info-header">
+            <div>
+              <strong id="node-info-title">Selecione um no do grafo</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);" id="node-info-path">Arraste para mover ou use dois dedos para zoom</div>
+            </div>
+            <button class="btn primary" id="node-open-btn" disabled>Abrir nota</button>
+          </div>
+          <div class="node-conns" id="node-info-conns"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SIM 3D -->
+    <section class="view" id="view-sim3d">
+      <div class="sim3d-shell">
+        <aside class="sim3d-controls">
+          <div class="sim-presets">
+            <button class="btn" id="btn-sim-pre-1" type="button">20 mA + 6200</button>
+            <button class="btn" id="btn-sim-pre-2" type="button">150 mA + 6100</button>
+            <button class="btn" id="btn-sim-pre-3" type="button">350 mA + 5940</button>
+            <button class="btn" id="sim-reset-cam" type="button">Reset Camera</button>
+          </div>
+
+          <details class="sim-group" open>
+            <summary>Geometria e Montagem</summary>
+            <div class="sim-fields">
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Orientacao da PCB</span></label>
+                <select id="sim-orient">
+                  <option value="vert_tx_top">Em pe - Emissor em cima (+delta/2)</option>
+                  <option value="horizontal">Horizontal - Lado a lado (0 mm)</option>
+                  <option value="vert_rx_top">Em pe - Receptor em cima (-delta/2)</option>
+                </select>
+              </div>
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Altura centro (h_centro)</span><strong id="sim-hcentro-val">2.0 cm</strong></label>
+                <input type="range" id="sim-hcentro" min="1.0" max="5.0" step="0.1" value="2.0" />
+              </div>
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Inclinacao vertical (+ = cima)</span><strong id="sim-tilt-val">+0.0 deg</strong></label>
+                <input type="range" id="sim-tilt" min="-5.0" max="10.0" step="0.5" value="0.0" />
+              </div>
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Distancia TX-RX (delta)</span><strong id="sim-delta-val">9.4 mm</strong></label>
+                <input type="range" id="sim-delta" min="2.0" max="20.0" step="0.1" value="9.35" />
+              </div>
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Angulo frontais (laterais 90 deg)</span><strong id="sim-sep-val">45 deg</strong></label>
+                <input type="range" id="sim-sep" min="25" max="60" step="1" value="45" />
+              </div>
+            </div>
+          </details>
+
+          <details class="sim-group" open>
+            <summary>Emissor IR (Datasheet)</summary>
+            <div class="sim-fields">
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Preset de Emissor</span></label>
+                <select id="sim-tx-preset">
+                  <option value="TSAL6200">TSAL6200 (72 mW/sr, +/-17 deg)</option>
+                  <option value="TSAL6100" selected>TSAL6100 (170 mW/sr, +/-10 deg)</option>
+                  <option value="TSAL6102">TSAL6102 (220 mW/sr, +/-10 deg)</option>
+                  <option value="VSLY5940">VSLY5940 (600 mW/sr, +/-3 deg)</option>
+                  <option value="custom">Personalizado (datasheet)</option>
+                </select>
+              </div>
+              <div class="sim-row-2">
+                <div class="ctrl-row">
+                  <label class="ctrl-label"><span>Ie @100mA</span></label>
+                  <input type="number" id="sim-ie" min="1" max="2000" step="1" value="170" />
+                </div>
+                <div class="ctrl-row">
+                  <label class="ctrl-label"><span>Semiang (+/- deg)</span></label>
+                  <input type="number" id="sim-tx-ang" min="1" max="65" step="0.5" value="10" />
+                </div>
+              </div>
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Corrente no LED (IF)</span><strong id="sim-if-val">150 mA</strong></label>
+                <input type="range" id="sim-if" min="10" max="500" step="5" value="150" />
+              </div>
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Tensao direta Vf (V)</span></label>
+                <input type="number" id="sim-vf" min="0.8" max="3.5" step="0.05" value="1.35" />
+              </div>
+            </div>
+          </details>
+
+          <details class="sim-group">
+            <summary>Receptor IR</summary>
+            <div class="sim-fields">
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Preset de Receptor</span></label>
+                <select id="sim-rx-preset">
+                  <option value="RX_TYP" selected>Padrao tipico (0,4 mW/m2)</option>
+                  <option value="RX_MAX">Pior caso (0,7 mW/m2)</option>
+                  <option value="RX_HI">Alta sens. (0,1 mW/m2)</option>
+                  <option value="RX_LO">Baixa sens. (7,0 mW/m2)</option>
+                  <option value="custom">Personalizado</option>
+                </select>
+              </div>
+              <div class="sim-row-2">
+                <div class="ctrl-row">
+                  <label class="ctrl-label"><span>Ee_min (mW/m2)</span></label>
+                  <input type="number" id="sim-ee" min="0.05" max="20" step="0.05" value="0.4" />
+                </div>
+                <div class="ctrl-row">
+                  <label class="ctrl-label"><span>Abertura RX (+/-)</span></label>
+                  <input type="number" id="sim-rx-ang" min="5" max="80" step="1" value="35" />
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="sim-group" open>
+            <summary>Alvo / Adversario no Dohyo</summary>
+            <div class="sim-fields">
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Material do alvo</span></label>
+                <select id="sim-mat-preset">
+                  <option value="5" selected>Preto fosco (rho = 5%)</option>
+                  <option value="1.5">Veludo preto (rho = 1,5%)</option>
+                  <option value="20">Cinza / Cartao (rho = 20%)</option>
+                  <option value="60">Aluminio (rho = 60%)</option>
+                  <option value="80">Branco / Refletivo (rho = 80%)</option>
+                  <option value="custom">Personalizado</option>
+                </select>
+              </div>
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Refletividade (rho)</span><strong id="sim-rho-val">5%</strong></label>
+                <input type="range" id="sim-rho" min="1" max="100" step="0.5" value="5" />
+              </div>
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Distancia do alvo</span><strong id="sim-dist-val">45 cm</strong></label>
+                <input type="range" id="sim-dist" min="5" max="76" step="1" value="45" />
+              </div>
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Angulo na arena</span><strong id="sim-ang-val">+0 deg</strong></label>
+                <input type="range" id="sim-ang" min="-90" max="90" step="1" value="0" />
+              </div>
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Largura frontal do alvo</span><strong id="sim-width-val">10 cm</strong></label>
+                <input type="range" id="sim-width" min="4" max="15" step="0.5" value="10" />
+              </div>
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Inclinacao da rampa (0 = reto)</span><strong id="sim-slope-val">0 deg</strong></label>
+                <input type="range" id="sim-slope" min="0" max="45" step="1" value="0" />
+              </div>
+              <div class="ctrl-row">
+                <label class="ctrl-label"><span>Acabamento espelhado</span><strong id="sim-spec-val">15%</strong></label>
+                <input type="range" id="sim-spec" min="0" max="100" step="5" value="15" />
+              </div>
+            </div>
+          </details>
+        </aside>
+
+        <div class="sim3d-stage">
+          <div class="sim3d-canvas-wrap" id="sim3d-canvas-wrap">
+            <canvas id="sim3d-canvas"></canvas>
+            <div class="sim-hud-sensors" id="sim-hud-sensors"></div>
+            <div class="sim3d-overlay-btns">
+              <button class="btn primary" id="btn-sim-refl" title="Ligar/desligar raios de reflexao">[x] Reflexao</button>
+              <button class="btn" id="sim-cam-3d" title="Vista 3D">3D</button>
+              <button class="btn" id="sim-cam-top" title="Vista de cima">Topo</button>
+              <button class="btn" id="sim-cam-side" title="Vista lateral">Lado</button>
+              <button class="btn" id="sim-zoom-out" title="Diminuir zoom">-</button>
+              <button class="btn" id="sim-zoom-in" title="Aumentar zoom">+</button>
+              <button class="btn primary mobile-only" id="btn-sim-expand">Expandir</button>
+            </div>
+            <div class="sim3d-legend">
+              <span class="sim3d-legend-item"><span class="sim3d-dot" style="background:#ffd25a;"></span>Emitido</span>
+              <span class="sim3d-legend-item"><span class="sim3d-dot" style="background:#38bdf8;"></span>Espelho</span>
+              <span class="sim3d-legend-item"><span class="sim3d-dot" style="background:#3fb97c;"></span>Captado</span>
+              <span class="sim3d-legend-item"><span class="sim3d-dot" style="background:#e05a4e;"></span>Fraco/Chao</span>
+            </div>
+          </div>
+          <div class="sim3d-kpis">
+            <div class="kpi-card" id="sim-card-range">
+              <div class="kpi-title">Alcance no Alvo</div>
+              <div class="kpi-val" id="sim-kpi-range">-</div>
+              <div class="kpi-sub" id="sim-kpi-regime">-</div>
+            </div>
+            <div class="kpi-card" id="sim-card-floor">
+              <div class="kpi-title">Contato no Chao</div>
+              <div class="kpi-val" id="sim-kpi-floor">-</div>
+              <div class="kpi-sub" id="sim-kpi-floor-status">-</div>
+            </div>
+            <div class="kpi-card" id="sim-card-detect">
+              <div class="kpi-title">Sinal no Alvo (Ed)</div>
+              <div class="kpi-val" id="sim-kpi-ed">-</div>
+              <div class="kpi-sub" id="sim-kpi-detect">-</div>
+            </div>
+            <div class="kpi-card" id="sim-card-req">
+              <div class="kpi-title">Corrente p/ Alvo</div>
+              <div class="kpi-val" id="sim-kpi-reqi">-</div>
+              <div class="kpi-sub" id="sim-kpi-r1">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FIRMWARE -->
+    <section class="view" id="view-firmware">
+      <div class="scroll-page">
+        <div class="container-narrow">
+          <div class="fw-grid" id="fw-active-grid"></div>
+          <h3 style="margin:6px 0 10px;">Snapshots em Historico_Firmwares</h3>
+          <div class="ver-list" id="fw-ver-list"></div>
+          <div class="panel-card" id="fw-diff-card" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <h3 id="fw-diff-title" style="margin:0;">Comparacao com Firmware_Nano ativo</h3>
+              <span class="meta-chip" id="fw-diff-badge">Snapshot</span>
+            </div>
+            <div class="diff-box" id="fw-diff-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: HISTORICO -->
+    <section class="view" id="view-timeline">
+      <div class="scroll-page">
+        <div class="container-narrow">
+          <div class="tl-filters" id="tl-filters"></div>
+          <div id="tl-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegacao inferior">
+    <button class="nav-btn active" data-tab="study">Estudo</button>
+    <button class="nav-btn" data-tab="map">Mapa</button>
+    <button class="nav-btn" data-tab="sim3d">Sim 3D</button>
+    <button class="nav-btn" data-tab="firmware">Firmware</button>
+    <button class="nav-btn" data-tab="timeline">Historico</button>
+  </nav>
+</div>
+
+<!-- MODAL CONFIG GITHUB -->
+<div class="modal-backdrop" id="config-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Conectar ao GitHub (Leitura Privada)</h2>
+      <button class="btn" id="btn-close-config">Fechar</button>
+    </div>
+    <p class="modal-note">
+      O token fica salvo apenas no armazenamento local deste aparelho e conversa direto com <code>api.github.com</code>. Recomendado criar um Fine-Grained Token com permissao <strong>Contents: Read-only</strong> apenas para o repositorio da IC.
+    </p>
+    <div>
+      <label class="field-label" for="cfg-repo">Repositorio (dono/nome)</label>
+      <input type="text" id="cfg-repo" placeholder="JonJonGf/sensor-chines" />
+    </div>
+    <div>
+      <label class="field-label" for="cfg-branch">Branch</label>
+      <input type="text" id="cfg-branch" placeholder="main" />
+    </div>
+    <div>
+      <label class="field-label" for="cfg-token">GitHub Personal Access Token (Fine-Grained PAT)</label>
+      <input type="password" id="cfg-token" placeholder="github_pat_..." autocomplete="off" />
+      <div style="margin-top:6px;"><a class="md-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Abrir GitHub para criar Token somente leitura (Contents: Read-only em sensor-chines)</a></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="btn-clear-cache" style="color:#ffb3ac;border-color:rgba(224,90,78,0.4);">Limpar cache offline</button>
+        <button class="btn" id="btn-update-app">Atualizar App</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn primary" id="btn-save-sync">Salvar e Sincronizar</button>
+      </div>
+    </div>
+    <div class="modal-note" id="cfg-feedback">Versao da interface: v8 (atualizacao automatica via GitHub Pages)</div>
+  </div>
+</div>
+
+<!-- MODAL PDF -->
+<div class="modal-backdrop" id="pdf-modal">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h2 id="pdf-modal-title">Documento PDF</h2>
+      <div style="display:flex;gap:8px;">
+        <a class="btn primary" id="pdf-download-link" download target="_blank" rel="noopener">Baixar / Abrir em nova aba</a>
+        <button class="btn" id="btn-close-pdf">Fechar</button>
+      </div>
+    </div>
+    <iframe class="pdf-frame" id="pdf-frame" title="Visualizador PDF"></iframe>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const CONFIG_KEY = "studio_ic_gh_cfg";
+  const DEFAULT_CFG = { repo: "JonJonGf/sensor-chines", branch: "main", token: "" };
+  const DB_NAME = "studio-ic-mobile-db";
+  const DB_VERSION = 1;
+  const APP_VERSION = "v8";
+
+  const SIM_TX_PRESETS = {
+    TSAL6200: { ie100: 72, ang: 17, vf: 1.35 },
+    TSAL6100: { ie100: 170, ang: 10, vf: 1.35 },
+    TSAL6102: { ie100: 220, ang: 10, vf: 1.35 },
+    VSLY5940: { ie100: 600, ang: 3, vf: 1.45 }
+  };
+  const SIM_RX_PRESETS = {
+    RX_TYP: { ee: 0.4, ang: 45 },
+    RX_MAX: { ee: 0.7, ang: 45 },
+    RX_HI: { ee: 0.1, ang: 45 },
+    RX_LO: { ee: 7.0, ang: 45 }
+  };
+
+  const state = {
+    cfg: loadConfig(),
+    snapshot: null,
+    currentPath: "",
+    activeTab: "study",
+    mapMode: "graph",
+    selectedNodePath: "",
+    timelineFilter: "ALL",
+    timelineEntries: [],
+    selectedVerId: "",
+    blobCacheMem: new Map(),
+    graph: { nodes: [], edges: [], camX: 0, camY: 0, scale: 1, hover: null },
+    simCam: { yaw: 0.55, pitch: 0.52, zoom: 1.0 },
+    simShowRefl: true
+  };
+
+  let deferredInstallPrompt = null;
+  let swReg = null;
+  const el = (id) => document.getElementById(id);
+
+  function loadConfig() {
+    try {
+      const raw = localStorage.getItem(CONFIG_KEY);
+      if (!raw) return { ...DEFAULT_CFG };
+      return { ...DEFAULT_CFG, ...JSON.parse(raw) };
+    } catch {
+      return { ...DEFAULT_CFG };
+    }
+  }
+
+  function saveConfig(cfg) {
+    state.cfg = cfg;
+    localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+  }
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains("snapshots")) db.createObjectStore("snapshots");
+        if (!db.objectStoreNames.contains("blobs")) db.createObjectStore("blobs");
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbGet(storeName, key) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readonly");
+      const req = tx.objectStore(storeName).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbPut(storeName, key, val) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      const req = tx.objectStore(storeName).put(val, key);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbClearAll() {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(["snapshots", "blobs"], "readwrite");
+      tx.objectStore("snapshots").clear();
+      tx.objectStore("blobs").clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  function snapshotKey() {
+    return `${state.cfg.repo}@${state.cfg.branch}`;
+  }
+
+  function setStatus(mode, text) {
+    const dot = el("sync-dot");
+    dot.className = "status-dot " + (mode === "ok" ? "ok" : mode === "sync" ? "sync" : mode === "err" ? "err" : "");
+    el("sync-text").textContent = text;
+  }
+
+  function ghHeaders() {
+    const h = { Accept: "application/vnd.github+json" };
+    if (state.cfg.token && state.cfg.token.trim()) {
+      h.Authorization = `Bearer ${state.cfg.token.trim()}`;
+    }
+    return h;
+  }
+
+  function decodeBase64Utf8(b64) {
+    const clean = b64.replace(/\s+/g, "");
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  function base64ToUint8(b64) {
+    const clean = b64.replace(/\s+/g, "");
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  async function fetchBlobBase64(sha) {
+    const url = `https://api.github.com/repos/${state.cfg.repo}/git/blobs/${sha}`;
+    const res = await fetch(url, { headers: ghHeaders(), cache: "no-store" });
+    if (!res.ok) throw new Error(`GitHub ${res.status} ao baixar blob`);
+    const data = await res.json();
+    return (data.content || "").replace(/\s+/g, "");
+  }
+
+  async function fetchTextBySha(sha) {
+    const b64 = await fetchBlobBase64(sha);
+    return decodeBase64Utf8(b64);
+  }
+
+  function isMarkdownTracked(p) {
+    if (!p.endsWith(".md")) return false;
+    if (p.includes("Historico_Firmwares/") || p.includes("node_modules/") || p.startsWith(".")) return false;
+    if (p.startsWith("Obsidian_IC/")) return true;
+    if (p === "AGENTS.md" || p.startsWith("Contexto_Antigravity/")) return true;
+    if (p.startsWith("Sensor_novo/Trabalho_sensor/") && (p.endsWith("/LEIA-ME.md") || p.split("/").length === 3)) return true;
+    return false;
+  }
+
+  function docCategory(p) {
+    if (p.startsWith("Obsidian_IC/Templates/")) return "Templates";
+    if (p.startsWith("Obsidian_IC/")) return "Cofre Obsidian";
+    if (p.startsWith("Sensor_novo/Trabalho_sensor/")) return "Guias Tecnicos";
+    return "Raiz e Contexto";
+  }
+
+  function formatDocLabel(doc) {
+    const base = doc.path.split("/").pop().replace(/\.md$/i, "");
+    const m = base.match(/^(\d{2})_(.+)$/);
+    if (m) {
+      const num = m[1];
+      const title = (doc.title && doc.title.trim()) ? doc.title.trim() : m[2].replace(/_/g, " ");
+      return { num, title };
+    }
+    return { num: "", title: (doc.title && doc.title.trim()) ? doc.title.trim() : base };
+  }
+
+  function parseFrontmatterAndTitle(raw, filePath) {
+    let body = raw.replace(/\r\n/g, "\n");
+    const fm = {};
+    if (body.startsWith("---\n")) {
+      const end = body.indexOf("\n---\n", 4);
+      if (end !== -1) {
+        const block = body.slice(4, end);
+        body = body.slice(end + 5);
+        for (const line of block.split("\n")) {
+          const kv = line.match(/^([a-zA-Z0-9_]+)\s*:\s*(.*)$/);
+          if (!kv) continue;
+          const k = kv[1];
+          let v = kv[2].trim();
+          if (v.startsWith("[") && v.endsWith("]")) {
+            fm[k] = v.slice(1, -1).split(",").map((x) => x.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+          } else {
+            fm[k] = v.replace(/^["']|["']$/g, "");
+          }
+        }
+      }
+    }
+    let title = "";
+    for (const line of body.split("\n")) {
+      const h1 = line.match(/^#\s+(.+)$/);
+      if (h1) { title = h1[1].trim(); break; }
+    }
+    if (!title) title = filePath.split("/").pop().replace(/\.md$/i, "").replace(/_/g, " ");
+    return { fm, title, body };
+  }
+
+  function extractLinks(raw) {
+    const out = [];
+    const re = /\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]/g;
+    let m;
+    while ((m = re.exec(raw)) !== null) out.push(m[1].trim());
+    return out;
+  }
+
+  async function runPool(items, limit, worker) {
+    let idx = 0;
+    const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (idx < items.length) {
+        const cur = items[idx++];
+        await worker(cur);
+      }
+    });
+    await Promise.all(runners);
+  }
+
+  async function syncFromGitHub(silent = false) {
+    if (!navigator.onLine) {
+      if (!silent) setStatus("err", "Sem internet");
+      return;
+    }
+    if (!state.cfg.repo) {
+      openConfigModal("Informe o repositorio antes de sincronizar.");
+      return;
+    }
+    el("btn-sync").disabled = true;
+    setStatus("sync", "Conectando...");
+    try {
+      const commitRes = await fetch(
+        `https://api.github.com/repos/${state.cfg.repo}/commits/${state.cfg.branch}`,
+        { headers: ghHeaders(), cache: "no-store" }
+      );
+      if (!commitRes.ok) {
+        if (commitRes.status === 401 || commitRes.status === 403 || commitRes.status === 404) {
+          throw new Error(`Acesso negado ou repo nao encontrado (${commitRes.status}). Confira o Fine-Grained PAT.`);
+        }
+        throw new Error(`Erro GitHub (${commitRes.status})`);
+      }
+      const commitData = await commitRes.json();
+      const headSha = commitData.sha;
+
+      if (silent && state.snapshot && state.snapshot.headSha === headSha) {
+        setStatus("ok", "Atualizado");
+        el("btn-sync").disabled = false;
+        return;
+      }
+
+      const treeRes = await fetch(
+        `https://api.github.com/repos/${state.cfg.repo}/git/trees/${state.cfg.branch}?recursive=1`,
+        { headers: ghHeaders(), cache: "no-store" }
+      );
+      if (!treeRes.ok) throw new Error(`Falha ao listar arvore (${treeRes.status})`);
+      const treeJson = await treeRes.json();
+      const entries = (treeJson.tree || []).filter((e) => e.type === "blob");
+
+      const prevDocsMap = new Map((state.snapshot?.docs || []).map((d) => [d.path, d]));
+      const prevFilesMap = state.snapshot?.extraFiles || {};
+      const mdEntries = entries.filter((e) => isMarkdownTracked(e.path));
+
+      const assetIndex = {};
+      for (const e of entries) {
+        const lower = e.path.toLowerCase();
+        if (/\.(png|jpe?g|webp|svg|gif|pdf)$/.test(lower)) {
+          assetIndex[e.path] = { path: e.path, sha: e.sha, size: e.size || 0 };
+        }
+      }
+
+      let done = 0;
+      const docs = new Array(mdEntries.length);
+      await runPool(mdEntries.map((item, i) => ({ item, i })), 5, async ({ item, i }) => {
+        const old = prevDocsMap.get(item.path);
+        if (old && old.sha === item.sha) {
+          docs[i] = old;
+        } else {
+          const raw = await fetchTextBySha(item.sha);
+          const parsed = parseFrontmatterAndTitle(raw, item.path);
+          docs[i] = {
+            path: item.path,
+            sha: item.sha,
+            category: docCategory(item.path),
+            title: parsed.title,
+            fm: parsed.fm,
+            raw,
+            body: parsed.body,
+            links: extractLinks(raw)
+          };
+        }
+        done++;
+        setStatus("sync", `Notas ${done}/${mdEntries.length}`);
+      });
+
+      // Extra firmware files
+      const extraPaths = [
+        "Sensor_novo/Trabalho_sensor/Historico_Firmwares/versoes.json",
+        "Sensor_novo/Trabalho_sensor/Firmware_Nano/Firmware_Nano.ino",
+        "Sensor_novo/Trabalho_sensor/Firmware_V03/Firmware_V03.ino"
+      ];
+
+      const extraFiles = {};
+      const extraEntries = entries.filter((e) => extraPaths.includes(e.path) || (e.path.startsWith("Sensor_novo/Trabalho_sensor/Historico_Firmwares/") && /\.(ino|md)$/.test(e.path)));
+
+      setStatus("sync", "Firmwares...");
+      await runPool(extraEntries, 5, async (item) => {
+        const old = prevFilesMap[item.path];
+        if (old && old.sha === item.sha) {
+          extraFiles[item.path] = old;
+        } else {
+          const content = await fetchTextBySha(item.sha);
+          extraFiles[item.path] = { sha: item.sha, content };
+        }
+      });
+
+      const snapshot = {
+        repo: state.cfg.repo,
+        branch: state.cfg.branch,
+        headSha,
+        syncedAt: new Date().toISOString(),
+        docs,
+        assetIndex,
+        extraFiles
+      };
+
+      await idbPut("snapshots", snapshotKey(), snapshot);
+      applySnapshot(snapshot);
+      setStatus("ok", "Sincronizado");
+    } catch (err) {
+      console.error(err);
+      setStatus("err", "Erro sync");
+      if (!silent) {
+        openConfigModal(err.message || "Falha ao sincronizar com GitHub.");
+      }
+    } finally {
+      el("btn-sync").disabled = false;
+    }
+  }
+
+  function applySnapshot(snapshot) {
+    state.snapshot = snapshot;
+    const d = snapshot.syncedAt ? new Date(snapshot.syncedAt) : null;
+    el("last-sync-label").textContent = d ? `Sync ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : "Cache local";
+    renderDocTree();
+    buildGraphData();
+    renderFirmwareView();
+    renderTimelineView();
+
+    const defaultDoc =
+      snapshot.docs.find((x) => x.path === state.currentPath) ||
+      snapshot.docs.find((x) => x.path === "Obsidian_IC/00_INICIO.md") ||
+      snapshot.docs[0];
+    if (defaultDoc) openDoc(defaultDoc.path);
+  }
+
+  function sortDocs(list) {
+    const catRank = { "Cofre Obsidian": 0, "Guias Tecnicos": 1, "Raiz e Contexto": 2, Templates: 3 };
+    return [...list].sort((a, b) => {
+      const ca = catRank[a.category] ?? 9;
+      const cb = catRank[b.category] ?? 9;
+      if (ca !== cb) return ca - cb;
+      return a.path.localeCompare(b.path, "pt-BR", { numeric: true });
+    });
+  }
+
+  function renderDocTree() {
+    const container = el("doc-tree");
+    if (!state.snapshot) {
+      container.innerHTML = "";
+      el("doc-count-label").textContent = "0 notas";
+      return;
+    }
+    const q = (el("doc-search").value || "").trim().toLowerCase();
+    const filtered = sortDocs(
+      state.snapshot.docs.filter((doc) => {
+        if (!q) return true;
+        const lbl = formatDocLabel(doc);
+        return (
+          lbl.title.toLowerCase().includes(q) ||
+          lbl.num.includes(q) ||
+          doc.path.toLowerCase().includes(q) ||
+          (doc.fm.tags || []).join(" ").toLowerCase().includes(q)
+        );
+      })
+    );
+    el("doc-count-label").textContent = `${filtered.length} notas`;
+
+    const groups = new Map();
+    for (const doc of filtered) {
+      if (!groups.has(doc.category)) groups.set(doc.category, []);
+      groups.get(doc.category).push(doc);
+    }
+
+    let html = "";
+    for (const [cat, docs] of groups.entries()) {
+      html += `<div class="tree-group-title">${escapeHtml(cat)}</div>`;
+      for (const doc of docs) {
+        const lbl = formatDocLabel(doc);
+        const active = doc.path === state.currentPath ? " active" : "";
+        html += `<button class="tree-item${active}" data-path="${escapeAttr(doc.path)}">` +
+          (lbl.num ? `<span class="doc-num-badge">${escapeHtml(lbl.num)}</span>` : "") +
+          `<span class="tree-item-title">${escapeHtml(lbl.title)}</span></button>`;
+      }
+    }
+    container.innerHTML = html || `<div style="padding:14px;color:var(--text-muted);font-size:13px;">Nenhuma nota encontrada.</div>`;
+    container.querySelectorAll(".tree-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openDoc(btn.dataset.path);
+        closeDrawer();
+      });
+    });
+  }
+
+  function resolveWikilink(target) {
+    if (!state.snapshot) return null;
+    const clean = target.trim().replace(/\.md$/i, "").toLowerCase();
+    return (
+      state.snapshot.docs.find((d) => d.path.replace(/\.md$/i, "").toLowerCase() === clean) ||
+      state.snapshot.docs.find((d) => d.path.split("/").pop().replace(/\.md$/i, "").toLowerCase() === clean) ||
+      state.snapshot.docs.find((d) => d.path.toLowerCase().endsWith("/" + clean + ".md")) ||
+      null
+    );
+  }
+
+  function resolveRepoAsset(currentDocPath, href) {
+    if (!state.snapshot || !href) return null;
+    let rawHref = decodeURIComponent(href.trim().split("#")[0].split("?")[0]);
+    if (/^https?:\/\//i.test(rawHref)) return null;
+    if (rawHref.startsWith("file:///")) {
+      const m = rawHref.match(/sensor-chines\/(.+)$/i) || rawHref.match(/inicia[^/]*\/(.+)$/i);
+      if (m) rawHref = m[1];
+    }
+    const idx = state.snapshot.assetIndex || {};
+    if (idx[rawHref]) return idx[rawHref];
+
+    const baseDir = currentDocPath.split("/").slice(0, -1);
+    const parts = rawHref.replace(/\\/g, "/").split("/");
+    const stack = [...baseDir];
+    for (const part of parts) {
+      if (!part || part === ".") continue;
+      if (part === "..") stack.pop();
+      else stack.push(part);
+    }
+    const joined = stack.join("/");
+    if (idx[joined]) return idx[joined];
+
+    const fname = parts[parts.length - 1].toLowerCase();
+    const matchKey = Object.keys(idx).find((k) => k.toLowerCase().endsWith("/" + fname) || k.toLowerCase() === fname);
+    return matchKey ? idx[matchKey] : null;
+  }
+
+  function openDoc(docPath) {
+    if (!state.snapshot) return;
+    const doc = state.snapshot.docs.find((d) => d.path === docPath);
+    if (!doc) return;
+    state.currentPath = docPath;
+    state.selectedNodePath = docPath;
+    el("reader-path").textContent = docPath;
+    el("btn-open-map-note").style.display = "inline-flex";
+
+    document.querySelectorAll("#doc-tree .tree-item").forEach((b) => {
+      b.classList.toggle("active", b.dataset.path === docPath);
+    });
+
+    const lbl = formatDocLabel(doc);
+    const metaChips = [];
+    if (lbl.num) metaChips.push(`<span class="meta-chip">#${escapeHtml(lbl.num)}</span>`);
+    if (doc.fm.tipo) metaChips.push(`<span class="meta-chip">${escapeHtml(doc.fm.tipo)}</span>`);
+    if (doc.fm.atualizado_em) metaChips.push(`<span class="meta-chip">${escapeHtml(doc.fm.atualizado_em)}</span>`);
+    for (const t of doc.fm.tags || []) {
+      metaChips.push(`<span class="tag-chip">${escapeHtml(t)}</span>`);
+    }
+
+    const backlinks = state.snapshot.docs.filter(
+      (other) => other.path !== doc.path && other.links.some((l) => resolveWikilink(l)?.path === doc.path)
+    );
+
+    const rendered = renderMarkdown(doc.body, doc.path);
+    const backlinkHtml = backlinks.length
+      ? `<div class="backlinks-box"><div class="backlinks-title">Referencias (${backlinks.length})</div><div class="backlink-pills">` +
+        backlinks.map((b) => `<button class="btn" data-wikilink="${escapeAttr(b.path)}">${escapeHtml(formatDocLabel(b).title)}</button>`).join("") +
+        `</div></div>`
+      : "";
+
+    el("doc-article").innerHTML =
+      `<div class="doc-meta-bar">${metaChips.join("")}</div>` +
+      `<div class="md-body">${rendered}</div>` +
+      backlinkHtml;
+
+    el("reader-scroll").scrollTop = 0;
+
+    el("doc-article").querySelectorAll("[data-wikilink]").forEach((node) => {
+      node.addEventListener("click", (e) => {
+        e.preventDefault();
+        const target = node.dataset.wikilink;
+        const found = state.snapshot.docs.find((d) => d.path === target) || resolveWikilink(target);
+        if (found) openDoc(found.path);
+      });
+    });
+
+    el("doc-article").querySelectorAll("[data-pdf-path]").forEach((btn) => {
+      btn.addEventListener("click", () => openPdfAsset(btn.dataset.pdfPath));
+    });
+
+    hydrateLazyImages(doc.path);
+  }
+
+  async function getCachedAssetDataUrl(asset) {
+    const cacheKey = `${state.cfg.repo}:${asset.sha}`;
+    if (state.blobCacheMem.has(cacheKey)) return state.blobCacheMem.get(cacheKey);
+    const stored = await idbGet("blobs", cacheKey);
+    if (stored) {
+      state.blobCacheMem.set(cacheKey, stored);
+      return stored;
+    }
+    if (!navigator.onLine) return null;
+    const b64 = await fetchBlobBase64(asset.sha);
+    const ext = asset.path.split(".").pop().toLowerCase();
+    const mime =
+      ext === "png" ? "image/png" :
+      ext === "jpg" || ext === "jpeg" ? "image/jpeg" :
+      ext === "webp" ? "image/webp" :
+      ext === "svg" ? "image/svg+xml" :
+      ext === "gif" ? "image/gif" : "application/octet-stream";
+    const dataUrl = `data:${mime};base64,${b64}`;
+    await idbPut("blobs", cacheKey, dataUrl);
+    state.blobCacheMem.set(cacheKey, dataUrl);
+    return dataUrl;
+  }
+
+  async function hydrateLazyImages() {
+    const imgs = el("doc-article").querySelectorAll("img[data-asset-path]");
+    for (const img of imgs) {
+      const path = img.dataset.assetPath;
+      const asset = state.snapshot?.assetIndex?.[path];
+      if (!asset) continue;
+      try {
+        const url = await getCachedAssetDataUrl(asset);
+        if (url) {
+          img.src = url;
+          img.style.display = "block";
+          const ph = img.parentElement.querySelector(".img-placeholder");
+          if (ph) ph.remove();
+        }
+      } catch {
+        const ph = img.parentElement.querySelector(".img-placeholder");
+        if (ph) ph.textContent = `Imagem indisponivel offline: ${path}`;
+      }
+    }
+  }
+
+  async function openPdfAsset(assetPath) {
+    const asset = state.snapshot?.assetIndex?.[assetPath];
+    if (!asset) return;
+    el("pdf-modal-title").textContent = assetPath.split("/").pop();
+    el("pdf-modal").classList.add("open");
+    el("pdf-frame").src = "about:blank";
+    try {
+      const cacheKey = `${state.cfg.repo}:pdf:${asset.sha}`;
+      let b64 = await idbGet("blobs", cacheKey);
+      if (!b64) {
+        if (!navigator.onLine) throw new Error("PDF nao esta no cache offline.");
+        b64 = await fetchBlobBase64(asset.sha);
+        await idbPut("blobs", cacheKey, b64);
+      }
+      const bytes = base64ToUint8(b64);
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const blobUrl = URL.createObjectURL(blob);
+      el("pdf-frame").src = blobUrl;
+      el("pdf-download-link").href = blobUrl;
+      el("pdf-download-link").download = assetPath.split("/").pop();
+    } catch (err) {
+      alert(err.message || "Nao foi possivel abrir o PDF.");
+      el("pdf-modal").classList.remove("open");
+    }
+  }
+
+  function renderMarkdown(md, docPath) {
+    const lines = md.replace(/\r\n/g, "\n").split("\n");
+    const out = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+
+      // Fenced code
+      if (/^```/.test(line)) {
+        const lang = line.slice(3).trim();
+        const code = [];
+        i++;
+        while (i < lines.length && !/^```/.test(lines[i])) {
+          code.push(lines[i]);
+          i++;
+        }
+        i++;
+        out.push(`<pre><code class="lang-${escapeAttr(lang)}">${escapeHtml(code.join("\n"))}</code></pre>`);
+        continue;
+      }
+
+      // Headings
+      const h = line.match(/^(#{1,3})\s+(.+)$/);
+      if (h) {
+        const lvl = h[1].length;
+        out.push(`<h${lvl}>${renderInline(h[2], docPath)}</h${lvl}>`);
+        i++;
+        continue;
+      }
+
+      // HR
+      if (/^---+$/.test(line.trim())) {
+        out.push(`<hr style="border:0;border-top:1px solid var(--border);margin:20px 0;">`);
+        i++;
+        continue;
+      }
+
+      // Blockquote / Callout
+      if (line.startsWith(">")) {
+        const bq = [];
+        while (i < lines.length && lines[i].startsWith(">")) {
+          bq.push(lines[i].replace(/^>\s?/, ""));
+          i++;
+        }
+        const first = bq[0] || "";
+        const cm = first.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$/i);
+        let cls = "";
+        let header = "";
+        if (cm) {
+          cls = ` callout-${cm[1].toLowerCase()}`;
+          header = `<div class="callout-title">${escapeHtml(cm[1])}${cm[2] ? " - " + renderInline(cm[2], docPath) : ""}</div>`;
+          bq.shift();
+        }
+        out.push(`<blockquote class="${cls}">${header}${bq.map((l) => renderInline(l, docPath)).join("<br>")}</blockquote>`);
+        continue;
+      }
+
+      // Table
+      if (line.includes("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+        const splitRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+        const headers = splitRow(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].includes("|") && lines[i].trim() !== "") {
+          rows.push(splitRow(lines[i]));
+          i++;
+        }
+        out.push(
+          `<div class="table-scroll"><table><thead><tr>${headers.map((x) => `<th>${renderInline(x, docPath)}</th>`).join("")}</tr></thead><tbody>` +
+          rows.map((r) => `<tr>${r.map((c) => `<td>${renderInline(c, docPath)}</td>`).join("")}</tr>`).join("") +
+          `</tbody></table></div>`
+        );
+        continue;
+      }
+
+      // Lists
+      if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
+        const ordered = /^\s*\d+\./.test(line);
+        const tag = ordered ? "ol" : "ul";
+        const items = [];
+        while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) {
+          let txt = lines[i].replace(/^\s*([-*]|\d+\.)\s+/, "");
+          txt = txt.replace(/^\[ \]\s*/, "[ ] ").replace(/^\[x\]\s*/i, "[OK] ");
+          items.push(`<li>${renderInline(txt, docPath)}</li>`);
+          i++;
+        }
+        out.push(`<${tag}>${items.join("")}</${tag}>`);
+        continue;
+      }
+
+      // Blank
+      if (line.trim() === "") {
+        i++;
+        continue;
+      }
+
+      // Paragraph
+      const pLines = [];
+      while (i < lines.length && lines[i].trim() !== "" && !/^(#{1,3}\s|```|>|\s*([-*]|\d+\.)\s|---+$)/.test(lines[i])) {
+        if (lines[i].includes("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) break;
+        pLines.push(lines[i]);
+        i++;
+      }
+      out.push(`<p>${renderInline(pLines.join(" "), docPath)}</p>`);
+    }
+    return out.join("\n");
+  }
+
+  function renderInline(text, docPath) {
+    let s = escapeHtml(text);
+
+    // Markdown images ![alt](src)
+    s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, href) => {
+      const asset = resolveRepoAsset(docPath, href);
+      if (asset) {
+        return `<figure class="md-figure"><div class="img-placeholder">Carregando ${escapeHtml(asset.path)}...</div>` +
+          `<img data-asset-path="${escapeAttr(asset.path)}" alt="${escapeAttr(alt)}" style="display:none;" />` +
+          (alt ? `<figcaption>${escapeHtml(alt)}</figcaption>` : "") + `</figure>`;
+      }
+      return `<span class="meta-chip">Imagem: ${escapeHtml(alt || href)}</span>`;
+    });
+
+    // Obsidian embedded images ![[img.png]]
+    s = s.replace(/!\[\[([^\]]+)\]\]/g, (_, target) => {
+      const asset = resolveRepoAsset(docPath, target);
+      if (asset) {
+        return `<figure class="md-figure"><div class="img-placeholder">Carregando ${escapeHtml(asset.path)}...</div>` +
+          `<img data-asset-path="${escapeAttr(asset.path)}" alt="${escapeAttr(target)}" style="display:none;" />` +
+          `<figcaption>${escapeHtml(target)}</figcaption></figure>`;
+      }
+      return `<span class="meta-chip">${escapeHtml(target)}</span>`;
+    });
+
+    // Standard markdown links [label](href)
+    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+      if (/^https?:\/\//i.test(href)) {
+        return `<a class="md-link" href="${escapeAttr(href)}" target="_blank" rel="noopener">${label}</a>`;
+      }
+      const cleanHref = href.split("#")[0];
+      if (/\.pdf$/i.test(cleanHref)) {
+        const asset = resolveRepoAsset(docPath, cleanHref);
+        if (asset) {
+          return `<div class="pdf-card"><div class="pdf-card-info"><div class="pdf-card-name">${label}</div><div class="pdf-card-sub">${escapeHtml(asset.path)}</div></div>` +
+            `<button class="btn primary" data-pdf-path="${escapeAttr(asset.path)}">Abrir PDF</button></div>`;
+        }
+      }
+      if (/\.md$/i.test(cleanHref)) {
+        const targetName = cleanHref.split("/").pop().replace(/\.md$/i, "");
+        return `<a class="wikilink" href="#" data-wikilink="${escapeAttr(targetName)}">${label}</a>`;
+      }
+      return `<span>${label}</span>`;
+    });
+
+    // Wikilinks [[Target|Label]]
+    s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, target, alias) => {
+      const clean = target.split("#")[0].trim();
+      return `<a class="wikilink" href="#" data-wikilink="${escapeAttr(clean)}">${escapeHtml(alias || clean)}</a>`;
+    });
+
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    return s;
+  }
+
+  /* ======================== MAPA & GRAFO ======================== */
+  function buildGraphData() {
+    if (!state.snapshot) return;
+    const docs = state.snapshot.docs.filter((d) => !d.path.includes("Templates/"));
+    const n = docs.length;
+    const nodes = docs.map((d, i) => {
+      const ang = (i / Math.max(1, n)) * Math.PI * 2;
+      const r = d.path.endsWith("00_INICIO.md") ? 0 : 185 + (i % 3) * 48;
+      return {
+        path: d.path,
+        label: formatDocLabel(d).title,
+        num: formatDocLabel(d).num,
+        x: Math.cos(ang) * r,
+        y: Math.sin(ang) * r,
+        vx: 0,
+        vy: 0,
+        deg: 0
+      };
+    });
+    const byPath = new Map(nodes.map((x) => [x.path, x]));
+    const edges = [];
+    const seen = new Set();
+
+    for (const d of docs) {
+      for (const l of d.links) {
+        const target = resolveWikilink(l);
+        if (!target || target.path === d.path || !byPath.has(target.path)) continue;
+        const key = [d.path, target.path].sort().join("|");
+        if (seen.has(key)) continue;
+        seen.add(key);
+        edges.push([byPath.get(d.path), byPath.get(target.path)]);
+        byPath.get(d.path).deg++;
+        byPath.get(target.path).deg++;
+      }
+    }
+
+    // Brief deterministic force layout steps
+    for (let step = 0; step < 120; step++) {
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j];
+          let dx = b.x - a.x, dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          if (dist < 220) {
+            const f = (220 - dist) * 0.035;
+            dx /= dist; dy /= dist;
+            a.vx -= dx * f; a.vy -= dy * f;
+            b.vx += dx * f; b.vy += dy * f;
+          }
+        }
+      }
+      for (const [a, b] of edges) {
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const f = (dist - 140) * 0.028;
+        const ux = dx / dist, uy = dy / dist;
+        a.vx += ux * f; a.vy += uy * f;
+        b.vx -= ux * f; b.vy -= uy * f;
+      }
+      for (const node of nodes) {
+        node.vx = (node.vx - node.x * 0.01) * 0.82;
+        node.vy = (node.vy - node.y * 0.01) * 0.82;
+        node.x += node.vx;
+        node.y += node.vy;
+      }
+    }
+
+    state.graph.nodes = nodes;
+    state.graph.edges = edges;
+    renderArchitectureGrid();
+    updateNodeInfoCard(state.selectedNodePath || "Obsidian_IC/00_INICIO.md");
+    drawGraph();
+  }
+
+  function renderArchitectureGrid() {
+    if (!state.snapshot) return;
+    const groups = {};
+    for (const d of sortDocs(state.snapshot.docs)) {
+      if (!groups[d.category]) groups[d.category] = [];
+      groups[d.category].push(d);
+    }
+    el("arch-grid").innerHTML = Object.entries(groups).map(([cat, list]) =>
+      `<div class="arch-card"><h3>${escapeHtml(cat)}</h3>` +
+      list.map((d) => {
+        const lbl = formatDocLabel(d);
+        return `<button class="arch-item-btn" data-open="${escapeAttr(d.path)}">${lbl.num ? `[${escapeHtml(lbl.num)}] ` : ""}${escapeHtml(lbl.title)}</button>`;
+      }).join("") +
+      `</div>`
+    ).join("");
+    el("arch-grid").querySelectorAll("[data-open]").forEach((b) => {
+      b.addEventListener("click", () => {
+        openDoc(b.dataset.open);
+        switchTab("study");
+      });
+    });
+  }
+
+  function updateNodeInfoCard(path) {
+    const node = state.graph.nodes.find((n) => n.path === path);
+    if (!node) return;
+    state.selectedNodePath = node.path;
+    el("node-info-title").textContent = (node.num ? `[${node.num}] ` : "") + node.label;
+    el("node-info-path").textContent = node.path;
+    el("node-open-btn").disabled = false;
+
+    const conns = state.graph.edges
+      .filter(([a, b]) => a.path === node.path || b.path === node.path)
+      .map(([a, b]) => (a.path === node.path ? b : a));
+
+    el("node-info-conns").innerHTML = conns.length
+      ? conns.map((c) => `<button class="btn" data-sel="${escapeAttr(c.path)}">${escapeHtml(c.label)}</button>`).join("")
+      : `<span style="font-size:12px;color:var(--text-muted);">Sem conexoes diretas.</span>`;
+
+    el("node-info-conns").querySelectorAll("[data-sel]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        updateNodeInfoCard(btn.dataset.sel);
+        drawGraph();
+      });
+    });
+  }
+
+  function drawGraph() {
+    const canvas = el("graph-canvas");
+    if (!canvas || state.activeTab !== "map" || state.mapMode !== "graph") return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const cx = rect.width / 2 + state.graph.camX;
+    const cy = rect.height / 2 + state.graph.camY;
+    const sc = state.graph.scale;
+
+    ctx.lineWidth = 1;
+    for (const [a, b] of state.graph.edges) {
+      const activeEdge = a.path === state.selectedNodePath || b.path === state.selectedNodePath;
+      ctx.strokeStyle = activeEdge ? "rgba(217,115,58,0.65)" : "rgba(255,255,255,0.10)";
+      ctx.beginPath();
+      ctx.moveTo(cx + a.x * sc, cy + a.y * sc);
+      ctx.lineTo(cx + b.x * sc, cy + b.y * sc);
+      ctx.stroke();
+    }
+
+    ctx.font = "500 11px Inter, sans-serif";
+    ctx.textAlign = "center";
+    for (const n of state.graph.nodes) {
+      const sx = cx + n.x * sc;
+      const sy = cy + n.y * sc;
+      const isSel = n.path === state.selectedNodePath;
+      const r = isSel ? 9 : Math.min(8, 4.5 + n.deg * 0.45);
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fillStyle = isSel ? "#ffd1b5" : "#d9733a";
+      ctx.fill();
+      if (isSel) {
+        ctx.strokeStyle = "rgba(217,115,58,0.6)";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+      ctx.fillStyle = isSel ? "#ffffff" : "rgba(236,236,244,0.82)";
+      const short = n.num ? `${n.num} ${n.label.slice(0, 18)}` : n.label.slice(0, 20);
+      ctx.fillText(short, sx, sy + r + 13);
+    }
+  }
+
+  /* ======================== SIMULADOR 3D OFFLINE (VISHAY 82904) ======================== */
+  function readSimConfig() {
+    return {
+      orient: el("sim-orient")?.value || "vert_tx_top",
+      hCentroCm: Number(el("sim-hcentro")?.value ?? 2.0),
+      tiltDeg: Number(el("sim-tilt")?.value ?? 0.0),
+      deltaMm: Number(el("sim-delta")?.value ?? 9.35),
+      sepDeg: Number(el("sim-sep")?.value ?? 45),
+      ie100: Math.max(1, Number(el("sim-ie")?.value ?? 170)),
+      txAngDeg: Math.max(1, Math.min(80, Number(el("sim-tx-ang")?.value ?? 10))),
+      ifMa: Math.max(1, Number(el("sim-if")?.value ?? 150)),
+      vf: Math.max(0.5, Number(el("sim-vf")?.value ?? 1.35)),
+      eeMin: Math.max(0.01, Number(el("sim-ee")?.value ?? 0.4)),
+      rxAngDeg: Math.max(3, Math.min(85, Number(el("sim-rx-ang")?.value ?? 35))),
+      rhoPct: Math.max(0.5, Number(el("sim-rho")?.value ?? 5)),
+      targetDistCm: Math.max(5, Number(el("sim-dist")?.value ?? 45)),
+      targetAngDeg: Number(el("sim-ang")?.value ?? 0),
+      targetWidthCm: Math.max(2, Number(el("sim-width")?.value ?? 10)),
+      targetSlopeDeg: Math.max(0, Math.min(45, Number(el("sim-slope")?.value ?? 0))),
+      targetSpecPct: Math.max(0, Math.min(100, Number(el("sim-spec")?.value ?? 15))),
+      showRefl: state.simShowRefl !== false
+    };
+  }
+
+  function computeSimMetrics(c) {
+    const rad = (deg) => (deg * Math.PI) / 180;
+    const deltaCm = c.deltaMm / 10;
+    const hTxCm =
+      c.orient === "vert_tx_top"
+        ? c.hCentroCm + deltaCm / 2
+        : c.orient === "vert_rx_top"
+        ? Math.max(0.3, c.hCentroCm - deltaCm / 2)
+        : c.hCentroCm;
+    const hRxCm =
+      c.orient === "vert_tx_top"
+        ? Math.max(0.2, c.hCentroCm - deltaCm / 2)
+        : c.orient === "vert_rx_top"
+        ? c.hCentroCm + deltaCm / 2
+        : c.hCentroCm;
+
+    const downDeg = c.txAngDeg - c.tiltDeg;
+    const dFloorCm = downDeg <= 0.05 ? Infinity : hTxCm / Math.tan(rad(downDeg));
+
+    const areaM2 = Math.pow(c.targetWidthCm / 100, 2);
+    const rEqM = Math.sqrt(areaM2 / Math.PI);
+    const thetaTx = rad(c.txAngDeg);
+    const dtM = rEqM / Math.tan(thetaTx);
+    const dtCm = dtM * 100;
+    const rho = c.rhoPct / 100;
+    const ie = c.ie100 * (c.ifMa / 100);
+    const sinTx = Math.sin(thetaTx);
+
+    const d2M = Math.sqrt((rho * ie * sinTx * sinTx) / c.eeMin);
+    const d4M = Math.pow((rho * ie * areaM2) / (Math.PI * c.eeMin), 0.25);
+    const rangeCm = d2M <= dtM ? d2M * 100 : d4M * 100;
+    const regime = d2M <= dtM ? "Regime 1/d^2" : "Regime 1/d^4";
+
+    const slopeRad = rad(c.targetSlopeDeg);
+    const specFrac = c.targetSpecPct / 100;
+    const surfFactor =
+      (1 - specFrac) * Math.max(0.08, Math.cos(slopeRad)) +
+      specFrac * Math.exp(-Math.pow(c.targetSlopeDeg / 6.0, 2));
+    const dM = c.targetDistCm / 100;
+    const edAxis =
+      (dM <= dtM
+        ? (rho * ie * sinTx * sinTx) / (dM * dM)
+        : (rho * ie * areaM2) / (Math.PI * Math.pow(dM, 4))) * surfFactor;
+
+    const sensorAngles = [-90, -c.sepDeg, 0, c.sepDeg, 90];
+    let bestEd = 0;
+    const sensorStates = sensorAngles.map((ang) => {
+      const diff = Math.abs(c.targetAngDeg - ang);
+      const inRx = diff <= c.rxAngDeg;
+      const inTx = diff <= c.txAngDeg * 1.45;
+      let atten = 0;
+      if (inRx && inTx) {
+        atten = Math.pow(Math.max(0, Math.cos((diff / c.txAngDeg) * (Math.PI / 3))), 1.8);
+      }
+      const ed = edAxis * atten;
+      if (ed > bestEd) bestEd = ed;
+      return { ang, ed, hit: ed >= c.eeMin };
+    });
+
+    const ieReq =
+      (dM <= dtM
+        ? (c.eeMin * dM * dM) / Math.max(1e-6, rho * sinTx * sinTx)
+        : (c.eeMin * Math.PI * Math.pow(dM, 4)) / Math.max(1e-6, rho * areaM2)) /
+      Math.max(0.05, surfFactor);
+    const reqCurrentMa = (ieReq / c.ie100) * 100;
+    const vAvail = Math.max(0.2, 5.0 - c.vf - 0.08);
+    const reqR1Ohm = vAvail / (reqCurrentMa / 1000);
+
+    return {
+      hTxCm,
+      hRxCm,
+      dFloorCm,
+      dtCm,
+      rangeCm,
+      regime,
+      edTarget: bestEd,
+      detected: bestEd >= c.eeMin,
+      sensorStates,
+      reqCurrentMa,
+      reqR1Ohm
+    };
+  }
+
+  function updateSimKPIs(c, m) {
+    el("sim-hcentro-val").textContent = `${c.hCentroCm.toFixed(1)} cm`;
+    el("sim-tilt-val").textContent = `${c.tiltDeg >= 0 ? "+" : ""}${c.tiltDeg.toFixed(1)} deg`;
+    el("sim-delta-val").textContent = `${c.deltaMm.toFixed(1)} mm`;
+    el("sim-sep-val").textContent = `${c.sepDeg} deg`;
+    el("sim-if-val").textContent = `${c.ifMa} mA`;
+    el("sim-rho-val").textContent = `${c.rhoPct.toFixed(1).replace(/\.0$/, "")}%`;
+    el("sim-dist-val").textContent = `${c.targetDistCm} cm`;
+    el("sim-ang-val").textContent = `${c.targetAngDeg >= 0 ? "+" : ""}${c.targetAngDeg} deg`;
+    el("sim-width-val").textContent = `${c.targetWidthCm.toFixed(1).replace(/\.0$/, "")} cm`;
+    el("sim-slope-val").textContent = `${c.targetSlopeDeg} deg`;
+    el("sim-spec-val").textContent = `${c.targetSpecPct}%`;
+
+    const rngVal = el("sim-kpi-range");
+    rngVal.textContent = `${m.rangeCm.toFixed(1)} cm`;
+    rngVal.className = `kpi-val ${m.rangeCm >= 65 ? "ok" : m.rangeCm >= 35 ? "warn" : ""}`;
+    el("sim-kpi-regime").textContent = `${m.regime} (dt=${m.dtCm.toFixed(0)} cm)`;
+
+    const flVal = el("sim-kpi-floor");
+    if (Number.isFinite(m.dFloorCm)) {
+      flVal.textContent = `${m.dFloorCm.toFixed(1)} cm`;
+      if (m.dFloorCm <= 15) {
+        el("sim-kpi-floor-status").textContent = "Chao muito perto (usar aba)";
+        flVal.className = "kpi-val bad";
+      } else if (m.dFloorCm <= 77) {
+        el("sim-kpi-floor-status").textContent = m.dFloorCm >= 72 ? "Cuidado borda (74-77 cm)" : "Toca piso do Dohyo";
+        flVal.className = "kpi-val warn";
+      } else {
+        el("sim-kpi-floor-status").textContent = "Passa fora do Dohyo (>77 cm)";
+        flVal.className = "kpi-val ok";
+      }
+    } else {
+      flVal.textContent = "Nao toca";
+      el("sim-kpi-floor-status").textContent = "Livre de reflexo do piso";
+      flVal.className = "kpi-val ok";
+    }
+
+    const edVal = el("sim-kpi-ed");
+    edVal.textContent = `${m.edTarget.toFixed(2)} mW/m2`;
+    edVal.className = `kpi-val ${m.detected ? "ok" : "bad"}`;
+    el("sim-kpi-detect").textContent = m.detected
+      ? `DETECTADO (>${c.eeMin} mW/m2)`
+      : `ABAIXO (<${c.eeMin} mW/m2)`;
+
+    const rqVal = el("sim-kpi-reqi");
+    rqVal.textContent = m.reqCurrentMa > 1200 ? "> 1200 mA" : `${m.reqCurrentMa.toFixed(0)} mA`;
+    rqVal.className = `kpi-val ${m.reqCurrentMa <= 450 ? "ok" : "warn"}`;
+    el("sim-kpi-r1").textContent =
+      m.reqCurrentMa > 1200
+        ? "Excede pulso seguro"
+        : m.reqCurrentMa <= 35
+        ? `R1 ~ ${m.reqR1Ohm.toFixed(0)} ohm (direto/driver)`
+        : `R1 ~ ${m.reqR1Ohm.toFixed(0)} ohm (com driver)`;
+
+    el("sim-hud-sensors").innerHTML = m.sensorStates
+      .map((s) => `<span class="sim-sen-pill ${s.hit ? "hit" : ""}">${s.ang >= 0 ? "+" : ""}${s.ang}&deg;</span>`)
+      .join("");
+  }
+
+  function drawSim3D() {
+    const canvas = el("sim3d-canvas");
+    if (!canvas || state.activeTab !== "sim3d") return;
+    const c = readSimConfig();
+    const m = computeSimMetrics(c);
+    updateSimKPIs(c, m);
+
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const w = rect.width;
+    const h = rect.height;
+    const rad = (d) => (d * Math.PI) / 180;
+    const cy = Math.cos(state.simCam.yaw);
+    const sy = Math.sin(state.simCam.yaw);
+    const cp = Math.cos(state.simCam.pitch);
+    const sp = Math.sin(state.simCam.pitch);
+    const scale = Math.min(w, h) * 0.0115 * state.simCam.zoom;
+    const camDist = 145;
+
+    const project = (x, y, z) => {
+      const rx0 = x, ry0 = y - 24, rz0 = z - 2;
+      const x1 = rx0 * cy - ry0 * sy;
+      const y1 = rx0 * sy + ry0 * cy;
+      const z1 = rz0;
+      const y2 = y1 * cp + z1 * sp;
+      const z2 = -y1 * sp + z1 * cp;
+      const depth = Math.max(20, camDist - y2);
+      const f = camDist / depth;
+      return { sx: w / 2 + x1 * scale * f, sy: h * 0.56 - z2 * scale * f, depth };
+    };
+
+    const drawPoly3D = (pts3, fill, stroke, lw = 1) => {
+      const pts = pts3.map((p) => project(p[0], p[1], p[2]));
+      ctx.beginPath();
+      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy)));
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    };
+
+    // Dohyo com borda branca (centro em (0, 24, 0), raio 38.5 cm)
+    const arenaCy = 24;
+    const segs = 40;
+    const outerPts = [], innerPts = [];
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      outerPts.push([Math.cos(a) * 38.5, arenaCy + Math.sin(a) * 38.5, 0]);
+      innerPts.push([Math.cos(a) * 36.0, arenaCy + Math.sin(a) * 36.0, 0.04]);
+    }
+    drawPoly3D(outerPts, "#dcdce2", "#71717a", 1.2);
+    drawPoly3D(innerPts, "#18181f", "#3f3f46", 1);
+
+    // Aneis de distancia centrados no robo (20, 40, 60 cm)
+    for (const ringCm of [20, 40, 60]) {
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 32; i++) {
+        const a = -Math.PI * 0.55 + (i / 32) * Math.PI * 1.1;
+        const px = Math.sin(a) * ringCm, py = Math.cos(a) * ringCm;
+        if (Math.hypot(px, py - arenaCy) <= 38.2) {
+          const pt = project(px, py, 0.08);
+          if (!started) { ctx.moveTo(pt.sx, pt.sy); started = true; }
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+      }
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    const drawBox3D = (cx, cyBox, z0, sx, syBox, sz, yawDeg, fillTop, fillSide, stroke) => {
+      const a = rad(yawDeg), ca = Math.cos(a), sa = Math.sin(a);
+      const pt = (lx, ly, lz) => [cx + lx * ca + ly * sa, cyBox - lx * sa + ly * ca, z0 + lz];
+      const hx = sx / 2, hy = syBox / 2;
+      const faces = [
+        { p: [pt(-hx, -hy, 0), pt(hx, -hy, 0), pt(hx, -hy, sz), pt(-hx, -hy, sz)], fill: fillSide },
+        { p: [pt(-hx, hy, 0), pt(hx, hy, 0), pt(hx, hy, sz), pt(-hx, hy, sz)], fill: fillSide },
+        { p: [pt(-hx, -hy, 0), pt(-hx, hy, 0), pt(-hx, hy, sz), pt(-hx, -hy, sz)], fill: fillSide },
+        { p: [pt(hx, -hy, 0), pt(hx, hy, 0), pt(hx, hy, sz), pt(hx, -hy, sz)], fill: fillSide },
+        { p: [pt(-hx, -hy, sz), pt(hx, -hy, sz), pt(hx, hy, sz), pt(-hx, hy, sz)], fill: fillTop }
+      ].map((f) => {
+        const mid = f.p.reduce((acc, q) => [acc[0] + q[0] / 4, acc[1] + q[1] / 4, acc[2] + q[2] / 4], [0, 0, 0]);
+        return { ...f, depth: project(mid[0], mid[1], mid[2]).depth };
+      });
+      faces.sort((u, v) => v.depth - u.depth);
+      for (const f of faces) drawPoly3D(f.p, f.fill, stroke, 1.1);
+    };
+
+    // Nosso robo (10 x 9.5 x 4.5 cm)
+    drawBox3D(0, -4.5, 0, 10, 9.5, 4.5, 0, "#27272f", "#1d1d24", "#71717a");
+
+    // Malhas volumetricas 3D dos 5 sensores (-90, -sep, 0, +sep, +90)
+    const halfRad = rad(c.txAngDeg);
+    const tiltRad = rad(c.tiltDeg);
+    const drawLen = Math.min(72, Math.max(12, m.rangeCm));
+    const coneSegs = 8;
+
+    m.sensorStates.forEach((st, idx) => {
+      const az = rad(st.ang);
+      const ox = idx === 0 ? -5.0 : idx === 4 ? 5.0 : (idx - 2) * 3.6;
+      const oy = idx === 0 || idx === 4 ? -4.5 : idx === 2 ? 0.3 : -0.3;
+      const oz = m.hTxCm;
+      const dirX = Math.sin(az) * Math.cos(tiltRad);
+      const dirY = Math.cos(az) * Math.cos(tiltRad);
+      const dirZ = Math.sin(tiltRad);
+      const uX = Math.cos(az), uY = -Math.sin(az), uZ = 0;
+      const vX = -Math.sin(az) * Math.sin(tiltRad), vY = -Math.cos(az) * Math.sin(tiltRad), vZ = Math.cos(tiltRad);
+
+      const ring = [];
+      for (let k = 0; k < coneSegs; k++) {
+        const phi = (k / coneSegs) * Math.PI * 2;
+        const rx = dirX + Math.tan(halfRad) * (Math.cos(phi) * uX + Math.sin(phi) * vX);
+        const ry = dirY + Math.tan(halfRad) * (Math.cos(phi) * uY + Math.sin(phi) * vY);
+        const rz = dirZ + Math.tan(halfRad) * (Math.cos(phi) * uZ + Math.sin(phi) * vZ);
+        let t = drawLen;
+        if (rz < -0.001) t = Math.min(drawLen, oz / -rz);
+        ring.push([ox + rx * t, oy + ry * t, Math.max(0.05, oz + rz * t)]);
+      }
+
+      const fillCol = st.hit ? "rgba(217, 115, 58, 0.24)" : "rgba(77, 163, 255, 0.11)";
+      const edgeCol = st.hit ? "rgba(255, 168, 112, 0.72)" : "rgba(130, 185, 255, 0.30)";
+      for (let k = 0; k < coneSegs; k++) {
+        const p1 = ring[k], p2 = ring[(k + 1) % coneSegs];
+        drawPoly3D([[ox, oy, oz], p1, p2], fillCol, edgeCol, 0.8);
+      }
+
+      // Ponto vermelho/laranja onde o feixe central toca o chao
+      if (Number.isFinite(m.dFloorCm) && m.dFloorCm <= 78) {
+        const fx = ox + Math.sin(az) * m.dFloorCm;
+        const fy = oy + Math.cos(az) * m.dFloorCm;
+        const fp = project(fx, fy, 0.12);
+        ctx.beginPath();
+        ctx.arc(fp.sx, fp.sy, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = m.dFloorCm <= 15 ? "#e05a4e" : "#d9733a";
+        ctx.fill();
+      }
+    });
+
+    // Alvo adversario em (targetDistCm, targetAngDeg)
+    const ta = rad(c.targetAngDeg);
+    const tx = Math.sin(ta) * c.targetDistCm;
+    const ty = Math.cos(ta) * c.targetDistCm;
+    const shade = Math.round(28 + (c.rhoPct / 100) * 195);
+    const topCol = `rgb(${shade}, ${shade}, ${Math.min(255, shade + 6)})`;
+    const sideCol = `rgb(${Math.max(15, shade - 18)}, ${Math.max(15, shade - 18)}, ${Math.max(18, shade - 14)})`;
+    const alvoStroke = m.detected ? "#ff9b5e" : "#71717a";
+    drawBox3D(tx, ty, 0, c.targetWidthCm, 9, 5.5, c.targetAngDeg, topCol, sideCol, alvoStroke);
+
+    // Raios de reflexao (ligavel/desligavel pelo botao [x] Reflexao)
+    if (c.showRefl) {
+      const drawRay3D = (pA, pB, color, lw = 1.6, dash = [], arrow = true) => {
+        const a = project(pA[0], pA[1], pA[2]);
+        const b = project(pB[0], pB[1], pB[2]);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (arrow) {
+          const dx = b.sx - a.sx, dy = b.sy - a.sy;
+          const len = Math.hypot(dx, dy);
+          if (len >= 10) {
+            const ux = dx / len, uy = dy / len;
+            const sz = 6;
+            ctx.beginPath();
+            ctx.moveTo(b.sx, b.sy);
+            ctx.lineTo(b.sx - ux * sz - uy * sz * 0.55, b.sy - uy * sz + ux * sz * 0.55);
+            ctx.lineTo(b.sx - ux * sz + uy * sz * 0.55, b.sy - uy * sz - ux * sz * 0.55);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      };
+      const norm3 = (v) => {
+        const l = Math.hypot(v[0], v[1], v[2]) || 1;
+        return [v[0] / l, v[1] / l, v[2] / l];
+      };
+
+      // 1) Reflexao no chao (sensor central)
+      if (Number.isFinite(m.dFloorCm) && m.dFloorCm <= 78) {
+        const O = [0, 0.3, m.hTxCm];
+        const F = [0, 0.3 + m.dFloorCm, 0.12];
+        drawRay3D(O, F, "rgba(255,210,90,0.85)", 1.5, [5, 3], true);
+        const I = norm3([F[0] - O[0], F[1] - O[1], F[2] - O[2]]);
+        const R = [I[0], I[1], -I[2]];
+        const F2 = [F[0] + R[0] * 38, F[1] + R[1] * 38, Math.max(0.15, F[2] + R[2] * 38)];
+        drawRay3D(F, F2, "#38bdf8", 1.8, [], true);
+        const isTawara = Math.hypot(F[0], F[1] - 24) >= 35.5;
+        if (isTawara || m.dFloorCm <= 15) {
+          drawRay3D(F, [0, 0.3, m.hRxCm], "#e05a4e", 1.5, [4, 3], true);
+        } else {
+          for (const dfx of [-2.2, 0, 2.2]) {
+            drawRay3D(F, [F[0] + dfx, F[1] - 2.6, 3.0], "rgba(161,161,176,0.45)", 1.0, [], false);
+          }
+        }
+      }
+
+      // 2) Reflexao na face / rampa do adversario
+      let bestIdx = 2;
+      let bestDiff = Infinity;
+      m.sensorStates.forEach((st, idx) => {
+        const d = Math.abs(c.targetAngDeg - st.ang);
+        if (d < bestDiff) { bestDiff = d; bestIdx = idx; }
+      });
+      if (bestDiff <= Math.max(c.rxAngDeg, c.txAngDeg * 1.45)) {
+        const ox = bestIdx === 0 ? -5.0 : bestIdx === 4 ? 5.0 : (bestIdx - 2) * 3.6;
+        const oy = bestIdx === 0 || bestIdx === 4 ? -4.5 : bestIdx === 2 ? 0.3 : -0.3;
+        const Ot = [ox, oy, m.hTxCm];
+        const Rx = [ox, oy, m.hRxCm];
+        const hz = Math.min(5.2, Math.max(0.6, m.hTxCm + Math.tan(tiltRad) * c.targetDistCm));
+        const H = [tx - Math.sin(ta) * 4.5, ty - Math.cos(ta) * 4.5, hz];
+        drawRay3D(Ot, H, "rgba(255,210,90,0.92)", 1.8, [], true);
+
+        const slopeRad = rad(c.targetSlopeDeg);
+        const N = [-Math.sin(ta) * Math.cos(slopeRad), -Math.cos(ta) * Math.cos(slopeRad), Math.sin(slopeRad)];
+        const It = norm3([H[0] - Ot[0], H[1] - Ot[1], H[2] - Ot[2]]);
+        const dot = It[0] * N[0] + It[1] * N[1] + It[2] * N[2];
+        const Rt = [It[0] - 2 * dot * N[0], It[1] - 2 * dot * N[1], It[2] - 2 * dot * N[2]];
+        const H2 = [H[0] + Rt[0] * 34, H[1] + Rt[1] * 34, Math.max(0.2, H[2] + Rt[2] * 34)];
+        drawRay3D(H, H2, "#38bdf8", 2.0, [], true);
+
+        if (m.detected) {
+          drawRay3D(H, Rx, "#3fb97c", 1.9, [], true);
+        } else {
+          drawRay3D(H, Rx, "#e05a4e", 1.5, [4, 3], true);
+        }
+      }
+    }
+
+    // Rotulo 3D sobre o alvo
+    const lblPt = project(tx, ty, 7.2);
+    ctx.font = '600 10.5px "Inter", "Segoe UI", sans-serif';
+    ctx.textAlign = "center";
+    const tag = m.detected ? `Alvo ${c.targetDistCm} cm [OK]` : `Alvo ${c.targetDistCm} cm`;
+    const tw = ctx.measureText(tag).width;
+    ctx.fillStyle = "rgba(10,10,14,0.84)";
+    ctx.fillRect(lblPt.sx - tw / 2 - 5, lblPt.sy - 10, tw + 10, 15);
+    ctx.fillStyle = m.detected ? "#ffb88c" : "#a1a1aa";
+    ctx.fillText(tag, lblPt.sx, lblPt.sy + 1);
+  }
+
+  /* ======================== FIRMWARE ======================== */
+  function extractFirmwareParams(code) {
+    const ocr = (code.match(/OCR1A\s*=\s*(\d+)/) || [])[1];
+    const conf = (code.match(/#define\s+CONFIRMACOES_ATIVAS\s+(\d+)U?/) || [])[1];
+    const pausa = (code.match(/#define\s+PAUSA_EMISSAO_MS\s+(\d+)U?/) || [])[1];
+    return {
+      duty: ocr ? `${(((Number(ocr) + 1) / 210) * 100).toFixed(1)}% (OCR1A=${ocr})` : "N/D",
+      confirmacoes: conf || "N/D",
+      pausa: pausa ? `${pausa} ms` : "N/D"
+    };
+  }
+
+  function computeLineDiff(aText, bText) {
+    const a = aText.replace(/\r\n/g, "\n").split("\n");
+    const b = bText.replace(/\r\n/g, "\n").split("\n");
+    const out = [];
+    const maxLen = Math.max(a.length, b.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (a[i] === b[i]) {
+        out.push({ type: "eq", text: "  " + (a[i] ?? "") });
+      } else {
+        if (i < a.length) out.push({ type: "del", text: "- " + a[i] });
+        if (i < b.length) out.push({ type: "add", text: "+ " + b[i] });
+      }
+    }
+    return out;
+  }
+
+  function renderFirmwareView() {
+    if (!state.snapshot) {
+      el("fw-active-grid").innerHTML = `<div class="panel-card">Sincronize com o GitHub para carregar os firmwares.</div>`;
+      el("fw-ver-list").innerHTML = "";
+      return;
+    }
+    const files = state.snapshot.extraFiles || {};
+    const nano = files["Sensor_novo/Trabalho_sensor/Firmware_Nano/Firmware_Nano.ino"]?.content || "";
+    const v03 = files["Sensor_novo/Trabalho_sensor/Firmware_V03/Firmware_V03.ino"]?.content || "";
+    const pNano = extractFirmwareParams(nano);
+    const pV03 = extractFirmwareParams(v03);
+
+    el("fw-active-grid").innerHTML = [
+      { name: "Firmware_Nano.ino", p: pNano },
+      { name: "Firmware_V03.ino", p: pV03 }
+    ].map((item) =>
+      `<div class="panel-card"><h3>${item.name}</h3>` +
+      `<div class="param-row"><span>Duty 38,10 kHz</span><code>${escapeHtml(item.p.duty)}</code></div>` +
+      `<div class="param-row"><span>Confirmacoes ativas</span><code>${escapeHtml(item.p.confirmacoes)}</code></div>` +
+      `<div class="param-row"><span>Pausa passiva</span><code>${escapeHtml(item.p.pausa)}</code></div>` +
+      `</div>`
+    ).join("");
+
+    let versoes = [];
+    try {
+      const vj = files["Sensor_novo/Trabalho_sensor/Historico_Firmwares/versoes.json"]?.content;
+      if (vj) versoes = JSON.parse(vj);
+    } catch { versoes = []; }
+
+    el("fw-ver-list").innerHTML = versoes.slice().reverse().map((v) => {
+      const active = v.id === state.selectedVerId ? " active" : "";
+      return `<div class="ver-card${active}" data-ver="${escapeAttr(v.id)}">` +
+        `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">` +
+        `<strong>${escapeHtml(v.versao)} — ${escapeHtml(v.titulo)}</strong>` +
+        `<span class="meta-chip">${escapeHtml(v.data_hora)}</span></div>` +
+        `<p style="margin:6px 0 0;font-size:13px;color:var(--text-secondary);">${escapeHtml(v.resumo || "")}</p>` +
+        `</div>`;
+    }).join("") || `<div class="panel-card">Nenhuma versao encontrada em versoes.json.</div>`;
+
+    el("fw-ver-list").querySelectorAll("[data-ver]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const ver = versoes.find((x) => x.id === card.dataset.ver);
+        if (!ver) return;
+        state.selectedVerId = ver.id;
+        renderFirmwareView();
+        const snapPath = "Sensor_novo/Trabalho_sensor/Historico_Firmwares/" + ver.arquivos.nano;
+        const snapCode = files[snapPath]?.content || "";
+        el("fw-diff-card").style.display = "block";
+        el("fw-diff-title").textContent = `${ver.versao} vs Firmware_Nano ativo`;
+        el("fw-diff-badge").textContent = ver.id;
+        if (!snapCode || !nano) {
+          el("fw-diff-box").textContent = "Codigo snapshot indisponivel no cache.";
+          return;
+        }
+        const diff = computeLineDiff(snapCode, nano);
+        el("fw-diff-box").innerHTML = diff.map((d) =>
+          `<div class="diff-line ${d.type === "add" ? "diff-add" : d.type === "del" ? "diff-del" : ""}">${escapeHtml(d.text)}</div>`
+        ).join("");
+      });
+    });
+  }
+
+  /* ======================== TIMELINE ======================== */
+  function renderTimelineView() {
+    if (!state.snapshot) {
+      el("tl-list").innerHTML = `<div class="panel-card">Sincronize com o GitHub para visualizar o historico.</div>`;
+      return;
+    }
+    const doc = state.snapshot.docs.find((d) => d.path === "Obsidian_IC/08_LINHA_DO_TEMPO.md");
+    if (!doc) {
+      el("tl-list").innerHTML = `<div class="panel-card">Arquivo 08_LINHA_DO_TEMPO.md nao encontrado.</div>`;
+      return;
+    }
+    const entries = [];
+    for (const line of doc.raw.replace(/\r\n/g, "\n").split("\n")) {
+      const m = line.match(/^- \*\*`(\d{4}-\d{2}-\d{2} \d{2}:\d{2})`\*\*\s+((?:`\[[A-Z]+\]`\s*)+)—\s*(.+)$/);
+      if (!m) continue;
+      const tags = [...m[2].matchAll(/\[([A-Z]+)\]/g)].map((x) => x[1]);
+      entries.push({ datetime: m[1], day: m[1].slice(0, 10), time: m[1].slice(11), tags, desc: m[3] });
+    }
+    state.timelineEntries = entries;
+
+    const allTags = ["ALL", "HARDWARE", "FIRMWARE", "BANCADA", "DOCUMENTACAO", "GIT"];
+    el("tl-filters").innerHTML = allTags.map((t) =>
+      `<button class="btn ${state.timelineFilter === t ? "primary" : ""}" data-tl="${t}">${t === "ALL" ? "Todos" : t}</button>`
+    ).join("");
+    el("tl-filters").querySelectorAll("[data-tl]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.timelineFilter = b.dataset.tl;
+        renderTimelineView();
+      });
+    });
+
+    const filtered = entries.filter((e) => state.timelineFilter === "ALL" || e.tags.includes(state.timelineFilter));
+    const grouped = new Map();
+    for (const e of filtered) {
+      if (!grouped.has(e.day)) grouped.set(e.day, []);
+      grouped.get(e.day).push(e);
+    }
+
+    let html = "";
+    for (const [day, list] of grouped.entries()) {
+      html += `<div class="tl-day"><div class="tl-day-title">${day}</div>` +
+        list.map((e) =>
+          `<div class="tl-entry"><div class="tl-entry-head"><span class="tl-time">${e.time}</span>` +
+          e.tags.map((t) => `<span class="tl-tag ${t}">${t}</span>`).join("") +
+          `</div><div style="font-size:13.5px;color:#dedee9;">${renderInline(e.desc, doc.path)}</div></div>`
+        ).join("") +
+        `</div>`;
+    }
+    el("tl-list").innerHTML = html || `<div class="panel-card">Nenhum registro para este filtro.</div>`;
+    el("tl-list").querySelectorAll("[data-wikilink]").forEach((a) => {
+      a.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const f = resolveWikilink(a.dataset.wikilink);
+        if (f) { openDoc(f.path); switchTab("study"); }
+      });
+    });
+  }
+
+  /* ======================== NAVIGATION & GESTURES ======================== */
+  function switchTab(tab) {
+    state.activeTab = tab;
+    document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tab);
+    });
+    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+    el(`view-${tab}`).classList.add("active");
+    if (tab === "map") setTimeout(drawGraph, 20);
+    if (tab === "sim3d") setTimeout(drawSim3D, 20);
+  }
+
+  function openDrawer() {
+    el("doc-sidebar").classList.add("open");
+    el("drawer-backdrop").classList.add("open");
+  }
+  function closeDrawer() {
+    el("doc-sidebar").classList.remove("open");
+    el("drawer-backdrop").classList.remove("open");
+  }
+
+  function openConfigModal(msg = "") {
+    el("cfg-repo").value = state.cfg.repo;
+    el("cfg-branch").value = state.cfg.branch;
+    el("cfg-token").value = state.cfg.token;
+    el("cfg-feedback").textContent = msg || `Versao da interface: ${APP_VERSION} (atualizacao automatica via GitHub Pages)`;
+    el("config-modal").classList.add("open");
+  }
+
+  async function forceUpdateApp() {
+    if (!navigator.onLine) {
+      el("cfg-feedback").textContent = "Conecte-se a internet para atualizar a interface.";
+      setStatus("err", "Sem internet");
+      return;
+    }
+    setStatus("sync", "Atualizando app...");
+    el("cfg-feedback").textContent = "Atualizando interface sem apagar token nem cache offline...";
+    try {
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if (swReg) {
+        await swReg.update().catch(() => {});
+        if (swReg.waiting) swReg.waiting.postMessage("SKIP_WAITING");
+      }
+    } catch {
+      // ignore and force reload
+    }
+    location.reload();
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function escapeAttr(s) { return escapeHtml(s); }
+
+  function bindEvents() {
+    async function triggerInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        deferredInstallPrompt = null;
+        el("btn-install-top").style.display = "none";
+        const b = el("btn-install-banner");
+        if (b) b.style.display = "none";
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      el("btn-install-top").style.display = "inline-flex";
+      const b = el("btn-install-banner");
+      if (b) b.style.display = "inline-flex";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      el("btn-install-top").style.display = "none";
+      const b = el("btn-install-banner");
+      if (b) b.style.display = "none";
+      setStatus("ok", "App instalado");
+    });
+
+    el("btn-install-top").addEventListener("click", triggerInstall);
+    el("btn-reload-update").addEventListener("click", forceUpdateApp);
+    el("btn-update-app").addEventListener("click", forceUpdateApp);
+    const btnInstallBanner = el("btn-install-banner");
+    if (btnInstallBanner) btnInstallBanner.addEventListener("click", triggerInstall);
+
+    document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => {
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    });
+    el("btn-sync").addEventListener("click", () => {
+      syncFromGitHub(false);
+      if (swReg) swReg.update().catch(() => {});
+    });
+    el("btn-config").addEventListener("click", () => openConfigModal());
+    el("btn-empty-connect").addEventListener("click", () => openConfigModal());
+    el("btn-empty-sim").addEventListener("click", () => switchTab("sim3d"));
+    el("btn-close-config").addEventListener("click", () => el("config-modal").classList.remove("open"));
+    el("btn-close-pdf").addEventListener("click", () => el("pdf-modal").classList.remove("open"));
+
+    el("btn-save-sync").addEventListener("click", async () => {
+      saveConfig({
+        repo: el("cfg-repo").value.trim() || DEFAULT_CFG.repo,
+        branch: el("cfg-branch").value.trim() || "main",
+        token: el("cfg-token").value.trim()
+      });
+      el("config-modal").classList.remove("open");
+      await syncFromGitHub(false);
+    });
+
+    el("btn-clear-cache").addEventListener("click", async () => {
+      await idbClearAll();
+      state.snapshot = null;
+      state.blobCacheMem.clear();
+      setStatus("", "Cache limpo");
+      renderDocTree();
+      el("cfg-feedback").textContent = "Cache offline removido com sucesso.";
+    });
+
+    el("doc-search").addEventListener("input", renderDocTree);
+    el("btn-toggle-drawer").addEventListener("click", openDrawer);
+    el("drawer-backdrop").addEventListener("click", closeDrawer);
+    el("btn-open-map-note").addEventListener("click", () => {
+      if (state.currentPath) {
+        updateNodeInfoCard(state.currentPath);
+        switchTab("map");
+      }
+    });
+
+    el("map-mode-graph").addEventListener("click", () => {
+      state.mapMode = "graph";
+      el("map-mode-graph").classList.add("active");
+      el("map-mode-arch").classList.remove("active");
+      el("graph-canvas").style.display = "block";
+      el("arch-grid").style.display = "none";
+      el("graph-controls").style.display = "flex";
+      drawGraph();
+    });
+    el("map-mode-arch").addEventListener("click", () => {
+      state.mapMode = "arch";
+      el("map-mode-arch").classList.add("active");
+      el("map-mode-graph").classList.remove("active");
+      el("graph-canvas").style.display = "none";
+      el("arch-grid").style.display = "grid";
+      el("graph-controls").style.display = "none";
+    });
+    el("graph-zoom-in").addEventListener("click", () => { state.graph.scale = Math.min(2.8, state.graph.scale * 1.2); drawGraph(); });
+    el("graph-zoom-out").addEventListener("click", () => { state.graph.scale = Math.max(0.4, state.graph.scale / 1.2); drawGraph(); });
+    el("graph-center").addEventListener("click", () => { state.graph.camX = 0; state.graph.camY = 0; state.graph.scale = 1; drawGraph(); });
+    el("node-open-btn").addEventListener("click", () => {
+      if (state.selectedNodePath) {
+        openDoc(state.selectedNodePath);
+        switchTab("study");
+      }
+    });
+
+    // Graph pan, pinch & tap
+    const gc = el("graph-canvas");
+    const gPtrs = new Map();
+    let gDrag = false, gMoved = false, gLastX = 0, gLastY = 0, gPinchDist = 0;
+    gc.addEventListener("pointerdown", (e) => {
+      gPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      gc.setPointerCapture(e.pointerId);
+      if (gPtrs.size === 1) {
+        gDrag = true; gMoved = false; gLastX = e.clientX; gLastY = e.clientY;
+      } else if (gPtrs.size === 2) {
+        const pts = [...gPtrs.values()];
+        gPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        gMoved = true;
+      }
+    });
+    gc.addEventListener("pointermove", (e) => {
+      if (!gPtrs.has(e.pointerId)) return;
+      gPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (gPtrs.size === 2) {
+        const pts = [...gPtrs.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        if (gPinchDist > 0 && dist > 0) {
+          state.graph.scale = Math.max(0.35, Math.min(3.0, state.graph.scale * (dist / gPinchDist)));
+          gPinchDist = dist;
+          drawGraph();
+        }
+        return;
+      }
+      if (!gDrag) return;
+      const dx = e.clientX - gLastX, dy = e.clientY - gLastY;
+      if (Math.hypot(dx, dy) > 4) gMoved = true;
+      state.graph.camX += dx; state.graph.camY += dy;
+      gLastX = e.clientX; gLastY = e.clientY;
+      drawGraph();
+    });
+    const onGraphEnd = (e) => {
+      const wasSingle = gPtrs.size === 1;
+      gPtrs.delete(e.pointerId);
+      if (gPtrs.size < 2) gPinchDist = 0;
+      gDrag = false;
+      if (wasSingle && !gMoved) {
+        const rect = gc.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const cx = rect.width / 2 + state.graph.camX;
+        const cy = rect.height / 2 + state.graph.camY;
+        let hit = null, best = 28;
+        for (const n of state.graph.nodes) {
+          const d = Math.hypot(cx + n.x * state.graph.scale - px, cy + n.y * state.graph.scale - py);
+          if (d < best) { best = d; hit = n; }
+        }
+        if (hit) { updateNodeInfoCard(hit.path); drawGraph(); }
+      }
+    };
+    gc.addEventListener("pointerup", onGraphEnd);
+    gc.addEventListener("pointercancel", onGraphEnd);
+
+    // Sim3D controls + presets + orbit & pinch
+    ["sim-orient", "sim-hcentro", "sim-tilt", "sim-delta", "sim-sep", "sim-ie", "sim-tx-ang", "sim-if", "sim-vf", "sim-ee", "sim-rx-ang", "sim-rho", "sim-dist", "sim-ang", "sim-width", "sim-slope", "sim-spec"]
+      .forEach((id) => el(id).addEventListener("input", drawSim3D));
+
+    el("btn-sim-refl").addEventListener("click", () => {
+      state.simShowRefl = !state.simShowRefl;
+      el("btn-sim-refl").textContent = state.simShowRefl ? "[x] Reflexao" : "[ ] Reflexao";
+      el("btn-sim-refl").classList.toggle("primary", state.simShowRefl);
+      drawSim3D();
+    });
+
+    el("sim-tx-preset").addEventListener("change", (e) => {
+      const p = SIM_TX_PRESETS[e.target.value];
+      if (p) { el("sim-ie").value = p.ie100; el("sim-tx-ang").value = p.ang; el("sim-vf").value = p.vf; }
+      drawSim3D();
+    });
+    ["sim-ie", "sim-tx-ang", "sim-vf"].forEach((id) =>
+      el(id).addEventListener("input", () => { el("sim-tx-preset").value = "custom"; })
+    );
+
+    el("sim-rx-preset").addEventListener("change", (e) => {
+      const p = SIM_RX_PRESETS[e.target.value];
+      if (p) { el("sim-ee").value = p.ee; el("sim-rx-ang").value = p.ang; }
+      drawSim3D();
+    });
+    ["sim-ee", "sim-rx-ang"].forEach((id) =>
+      el(id).addEventListener("input", () => { el("sim-rx-preset").value = "custom"; })
+    );
+
+    el("sim-mat-preset").addEventListener("change", (e) => {
+      const specMap = { "5": 10, "1.5": 2, "20": 15, "60": 75, "80": 15 };
+      if (e.target.value !== "custom") {
+        el("sim-rho").value = e.target.value;
+        if (specMap[e.target.value] !== undefined) el("sim-spec").value = specMap[e.target.value];
+      }
+      drawSim3D();
+    });
+    el("sim-rho").addEventListener("input", () => { el("sim-mat-preset").value = "custom"; });
+
+    el("btn-sim-pre-1").addEventListener("click", () => {
+      el("sim-orient").value = "horizontal";
+      el("sim-hcentro").value = 2.0;
+      el("sim-tilt").value = 0.0;
+      el("sim-tx-preset").value = "TSAL6200";
+      el("sim-ie").value = 72; el("sim-tx-ang").value = 17; el("sim-if").value = 20;
+      drawSim3D();
+    });
+    el("btn-sim-pre-2").addEventListener("click", () => {
+      el("sim-orient").value = "vert_tx_top";
+      el("sim-hcentro").value = 2.0;
+      el("sim-tilt").value = 0.0;
+      el("sim-tx-preset").value = "TSAL6100";
+      el("sim-ie").value = 170; el("sim-tx-ang").value = 10; el("sim-if").value = 150;
+      drawSim3D();
+    });
+    el("btn-sim-pre-3").addEventListener("click", () => {
+      el("sim-orient").value = "vert_tx_top";
+      el("sim-hcentro").value = 2.0;
+      el("sim-tilt").value = 3.0;
+      el("sim-tx-preset").value = "VSLY5940";
+      el("sim-ie").value = 600; el("sim-tx-ang").value = 3; el("sim-if").value = 350;
+      drawSim3D();
+    });
+
+    el("sim-reset-cam").addEventListener("click", () => {
+      state.simCam = { yaw: 0.55, pitch: 0.52, zoom: 1.0 };
+      drawSim3D();
+    });
+    el("sim-cam-3d").addEventListener("click", () => {
+      state.simCam = { yaw: 0.55, pitch: 0.52, zoom: 1.0 };
+      drawSim3D();
+    });
+    el("sim-cam-top").addEventListener("click", () => {
+      state.simCam = { yaw: 0.0, pitch: 1.48, zoom: 0.95 };
+      drawSim3D();
+    });
+    el("sim-cam-side").addEventListener("click", () => {
+      state.simCam = { yaw: Math.PI / 2, pitch: 0.12, zoom: 1.15 };
+      drawSim3D();
+    });
+    el("sim3d-canvas").addEventListener("wheel", (e) => {
+      e.preventDefault();
+      state.simCam.zoom = Math.max(0.45, Math.min(2.4, state.simCam.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+      drawSim3D();
+    }, { passive: false });
+    el("sim-zoom-in").addEventListener("click", () => {
+      state.simCam.zoom = Math.min(2.4, state.simCam.zoom * 1.18);
+      drawSim3D();
+    });
+    el("sim-zoom-out").addEventListener("click", () => {
+      state.simCam.zoom = Math.max(0.55, state.simCam.zoom / 1.18);
+      drawSim3D();
+    });
+    el("btn-sim-expand").addEventListener("click", () => {
+      const wrap = el("sim3d-canvas-wrap");
+      const expanded = wrap.classList.toggle("expanded");
+      el("btn-sim-expand").textContent = expanded ? "Reduzir" : "Expandir";
+      setTimeout(drawSim3D, 30);
+    });
+
+    const sc = el("sim3d-canvas");
+    const sPtrs = new Map();
+    let sDrag = false, sLastX = 0, sLastY = 0, sPinchDist = 0;
+    sc.addEventListener("pointerdown", (e) => {
+      sPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      sc.setPointerCapture(e.pointerId);
+      if (sPtrs.size === 1) {
+        sDrag = true; sLastX = e.clientX; sLastY = e.clientY;
+      } else if (sPtrs.size === 2) {
+        const pts = [...sPtrs.values()];
+        sPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      }
+    });
+    sc.addEventListener("pointermove", (e) => {
+      if (!sPtrs.has(e.pointerId)) return;
+      sPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (sPtrs.size === 2) {
+        const pts = [...sPtrs.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        if (sPinchDist > 0 && dist > 0) {
+          state.simCam.zoom = Math.max(0.55, Math.min(2.2, state.simCam.zoom * (dist / sPinchDist)));
+          sPinchDist = dist;
+          drawSim3D();
+        }
+        return;
+      }
+      if (!sDrag) return;
+      state.simCam.yaw += (e.clientX - sLastX) * 0.011;
+      state.simCam.pitch = Math.max(0.03, Math.min(1.55, state.simCam.pitch + (e.clientY - sLastY) * 0.009));
+      sLastX = e.clientX; sLastY = e.clientY;
+      drawSim3D();
+    });
+    sc.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+    const onSimEnd = (e) => {
+      sPtrs.delete(e.pointerId);
+      if (sPtrs.size < 2) sPinchDist = 0;
+      if (sPtrs.size === 1) {
+        const pt = [...sPtrs.values()][0];
+        sLastX = pt.x; sLastY = pt.y;
+        sDrag = true;
+      } else {
+        sDrag = false;
+      }
+    };
+    sc.addEventListener("pointerup", onSimEnd);
+    sc.addEventListener("pointercancel", onSimEnd);
+
+    window.addEventListener("resize", () => { drawGraph(); drawSim3D(); });
+    window.addEventListener("online", () => { setStatus("ok", "Online"); if (state.cfg.token) syncFromGitHub(true); });
+    window.addEventListener("offline", () => setStatus("", "Offline (cache)"));
+  }
+
+  async function init() {
+    bindEvents();
+    drawSim3D();
+    if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) {
+      navigator.serviceWorker.register("./sw.js").then((reg) => {
+        swReg = reg;
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          el("btn-reload-update").style.display = "inline-flex";
+        }
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) {
+              el("btn-reload-update").style.display = "inline-flex";
+            }
+          });
+        });
+      }).catch(() => {});
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        el("btn-reload-update").style.display = "none";
+      });
+    }
+    try {
+      const cached = await idbGet("snapshots", snapshotKey());
+      if (cached) {
+        applySnapshot(cached);
+        setStatus(navigator.onLine ? "ok" : "", navigator.onLine ? "Cache pronto" : "Offline (cache)");
+        if (navigator.onLine && state.cfg.token) syncFromGitHub(true);
+      } else if (navigator.onLine && state.cfg.token) {
+        await syncFromGitHub(false);
+      } else {
+        setStatus("", "Configure GitHub");
+      }
+    } catch {
+      setStatus("", "Pronto");
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
